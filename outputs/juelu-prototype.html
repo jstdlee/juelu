@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>觉路 · 佛学入门原型</title>
+<style>
+  :root{
+    --paper:#f5efe1; --paper2:#fbf7ec; --ink:#2a241c; --muted:#7a6a55;
+    --accent:#8f5f2a; --accent2:#c39a55; --line:#d9c9ad; --quote:#efe3cc;
+    --ok:#4f7a4a; --warn:#a44a3a; --shadow:0 10px 30px rgba(60,42,20,.10);
+    --serif:"Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--sans);}
+  body{min-height:100vh;background-image:radial-gradient(circle at 20% 0%,rgba(255,255,255,.65),transparent 45%),radial-gradient(circle at 100% 100%,rgba(195,154,85,.12),transparent 50%);}
+  button{font-family:inherit;color:inherit;cursor:pointer}
+  #app{max-width:980px;margin:0 auto;padding:0 16px 60px}
+
+  /* top bar */
+  #topbar{display:flex;align-items:center;gap:14px;padding:14px 2px;flex-wrap:wrap;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(245,239,225,.92);backdrop-filter:blur(6px);z-index:20}
+  .brand{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+  .brand span{font-size:11px;letter-spacing:.18em;color:var(--muted);font-weight:400;margin-left:6px}
+  .hud{display:flex;gap:12px;margin-left:auto;align-items:center}
+  .axis{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .axis .bar{width:54px;height:5px;background:#e4d8bf;border-radius:4px;overflow:hidden}
+  .axis .bar i{display:block;height:100%;width:0;background:var(--accent2);transition:width .35s}
+  .axis b{font-weight:600;color:var(--ink);min-width:14px;text-align:right}
+  .tools{display:flex;gap:6px}
+  .tools button,.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted)}
+  .tools button:hover,.ghost:hover{border-color:var(--accent2);color:var(--accent)}
+
+  .screen{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* title */
+  #titleScreen{padding:46px 0 10px;text-align:center}
+  .eyebrow{font-size:12px;letter-spacing:.3em;color:var(--muted);margin:0 0 14px}
+  .logo{font-family:var(--serif);font-size:64px;margin:0;letter-spacing:.16em;color:var(--ink);font-weight:700}
+  .logo-sub{display:block;font-size:15px;letter-spacing:.34em;color:var(--accent);font-weight:400;margin-top:10px}
+  .lede{color:var(--muted);font-size:15px;line-height:1.9;max-width:520px;margin:22px auto 30px;font-family:var(--serif)}
+  .title-actions{display:flex;flex-direction:column;gap:10px;max-width:300px;margin:0 auto}
+  .btn{border:1px solid var(--line);background:var(--paper2);border-radius:10px;padding:12px 18px;font-size:15px;transition:.15s}
+  .btn:hover{border-color:var(--accent2);transform:translateY(-1px);box-shadow:var(--shadow)}
+  .btn.primary{background:var(--accent);color:#fff8ec;border-color:var(--accent)}
+  .btn.primary:hover{background:#7c5020}
+  .btn.big{padding:14px 18px;font-size:16px}
+  .hint{font-size:12px;color:var(--muted);min-height:16px;margin:4px 0 0}
+  .proto-note{margin-top:34px;font-size:12px;color:var(--muted);line-height:1.8}
+
+  /* play */
+  #playScreen{padding:22px 0 40px}
+  .chapter-head{display:flex;align-items:baseline;gap:12px;margin:6px 0 18px;flex-wrap:wrap}
+  .chapter-head .vol{font-size:12px;letter-spacing:.16em;color:var(--accent)}
+  .chapter-head h2{font-family:var(--serif);font-size:26px;margin:0;letter-spacing:.05em}
+  .stage-card{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:26px 30px 22px;box-shadow:var(--shadow);min-height:300px}
+  #lines{display:flex;flex-direction:column;gap:14px;font-family:var(--serif);font-size:17px;line-height:1.95}
+  .line{animation:fade .3s ease}
+  .line.narration{color:#5d5142}
+  .line.me{color:#4a4033;font-style:italic;border-left:2px solid #d8c6a6;padding-left:12px}
+  .line.dialogue{display:flex;gap:10px;align-items:flex-start}
+  .avatar{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff8ec;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:15px;margin-top:3px}
+  .speaker{font-size:11px;color:var(--accent);letter-spacing:.12em;display:block;margin-bottom:2px;font-family:var(--sans)}
+  .quote{background:var(--quote);border-left:3px solid var(--accent2);border-radius:0 10px 10px 0;padding:16px 20px;font-family:var(--serif);font-size:17px;line-height:2;white-space:pre-line}
+  .quote .src{display:block;margin-top:10px;font-size:12px;color:var(--muted);font-family:var(--sans);letter-spacing:.04em}
+  .term{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:#f0e6cf;border:1px dashed var(--accent2);border-radius:999px;padding:6px 14px;font-size:13px;color:#6b5330;font-family:var(--sans)}
+  .term b{font-family:var(--serif);font-size:15px;color:var(--accent)}
+  .note-line{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;font-family:var(--sans)}
+
+  #actions{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+  .choice-prompt{font-family:var(--serif);font-size:16px;color:var(--accent);margin-bottom:2px}
+  .opt{text-align:left;background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:13px 16px;font-size:15px;line-height:1.7;transition:.15s;font-family:var(--serif)}
+  .opt:hover{border-color:var(--accent2);background:#fff8ea;transform:translateX(2px)}
+  .continue-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .continue-hint{font-size:12px;color:var(--muted)}
+
+  /* perspective */
+  .persp{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fffdf6;margin:4px 0}
+  .persp h4{margin:0 0 10px;font-family:var(--serif);font-size:16px;letter-spacing:.06em;color:var(--accent)}
+  .persp .who{font-size:12px;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+  .persp p{margin:0;font-family:var(--serif);font-size:16px;line-height:1.9;white-space:pre-line}
+  .persp .src{font-size:12px;color:var(--muted);margin-top:8px}
+  .persp-note{margin-top:10px;font-size:12px;color:var(--muted);background:#f4ecd9;border-radius:8px;padding:9px 12px;line-height:1.7}
+  .persp + .persp{margin-top:10px}
+
+  /* reflect */
+  .reflect-box{background:#fffdf6;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .reflect-box h4{font-family:var(--serif);margin:0 0 8px;font-size:17px;color:var(--accent)}
+  .reflect-box textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--serif);font-size:15px;background:#fff;resize:vertical;margin-top:10px}
+  .practice{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .practice button{border:1px solid var(--accent2);background:#f6ecd7;border-radius:999px;padding:8px 16px;font-size:13px;color:#6b4d22}
+  .practice button:disabled{opacity:.55;cursor:default}
+  .breath-ring{width:34px;height:34px;border-radius:50%;border:3px solid var(--accent2);display:inline-block;transition:transform 3s ease}
+  .breath-ring.in{transform:scale(1.25)}
+  .breath-ring.out{transform:scale(.8)}
+  .reflect-reply{margin-top:12px;padding:12px 14px;border-left:2px solid var(--accent2);background:#f7efdd;border-radius:0 10px 10px 0;font-family:var(--serif);font-size:15px;line-height:1.8}
+
+  /* end */
+  #endScreen{padding:40px 0}
+  .end-card{background:var(--paper2);border:1px solid var(--line);border-radius:18px;padding:34px 36px;box-shadow:var(--shadow);max-width:720px;margin:0 auto}
+  .end-card .kicker{font-size:12px;letter-spacing:.22em;color:var(--muted);margin:0 0 8px}
+  .end-card h2{font-family:var(--serif);font-size:28px;margin:0 0 14px}
+  .end-card p{font-family:var(--serif);font-size:16px;line-height:1.9;color:#4b4032}
+  .end-stats{display:flex;gap:18px;margin:22px 0;flex-wrap:wrap}
+  .end-stat{background:#f4ecd9;border-radius:12px;padding:12px 16px;min-width:110px}
+  .end-stat span{font-size:11px;color:var(--muted);display:block;letter-spacing:.1em}
+  .end-stat b{font-family:var(--serif);font-size:22px;color:var(--accent)}
+  .end-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(35,27,16,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal[hidden]{display:none}
+  .modal-card{background:var(--paper2);border-radius:18px;max-width:760px;width:100%;max-height:86vh;overflow:auto;padding:24px 26px;box-shadow:0 20px 60px rgba(20,12,0,.35)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .modal-head h3{font-family:var(--serif);margin:0;font-size:22px;letter-spacing:.06em}
+  .close-x{border:none;background:transparent;font-size:22px;color:var(--muted);padding:4px 8px}
+  .vol-group{margin-bottom:18px}
+  .vol-title{font-size:12px;letter-spacing:.16em;color:var(--accent);margin:18px 0 8px}
+  .chap-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:14px;background:#fffdf7}
+  .chap-row .cid{font-size:11px;color:var(--muted);min-width:38px;font-family:ui-monospace,monospace}
+  .chap-row .ctitle{font-family:var(--serif);flex:1}
+  .chap-row.playable{border-color:var(--accent2);background:#fbf3e2}
+  .chap-row .tag{font-size:11px;color:var(--muted)}
+  .chap-row.playable .tag{color:var(--accent)}
+
+  .card-item{border:1px solid var(--line);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#fffdf7}
+  .card-item .badge{display:inline-block;font-size:11px;letter-spacing:.08em;color:#fff8ec;background:var(--accent);border-radius:999px;padding:2px 9px;margin-right:8px;vertical-align:1px}
+  .card-item .badge.contrast{background:#7a5c8f}
+  .card-item .badge.parable{background:#4f7a4a}
+  .card-item h4{display:inline;font-family:var(--serif);font-size:17px}
+  .card-item p{margin:8px 0 0;font-size:14px;line-height:1.8;color:#4b4032}
+  .card-item .mis{color:var(--warn);font-size:13px}
+  .card-item table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+  .card-item td,.card-item th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  .card-item .src{font-size:12px;color:var(--muted);margin-top:8px}
+
+  .quiz-q{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+  .quiz-q p{margin:0 0 8px;font-family:var(--serif);font-size:15px}
+  .quiz-opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;margin-bottom:6px;font-size:14px}
+  .quiz-opt:hover{border-color:var(--accent2)}
+  .quiz-opt.correct{border-color:var(--ok);background:#eef5ea}
+  .quiz-opt.wrong{border-color:var(--warn);background:#f8ebe8}
+  .quiz-why{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.7}
+
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2f2619;color:#f8efdc;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:80}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:640px){
+    .logo{font-size:46px}
+    .stage-card{padding:20px 18px}
+    .hud{order:3;margin-left:0;width:100%;justify-content:space-between}
+    #topbar{gap:8px}
+    .tools{margin-left:auto}
+    #lines{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">觉路<span>佛学入门</span></div>
+    <div class="hud">
+      <div class="axis" title="闻：读到的"><span>闻</span><div class="bar"><i id="barSuta"></i></div><b id="numSuta">0</b></div>
+      <div class="axis" title="思：想过的"><span>思</span><div class="bar"><i id="barCinta"></i></div><b id="numCinta">0</b></div>
+      <div class="axis" title="修：做过的"><span>修</span><div class="bar"><i id="barBhavana"></i></div><b id="numBhavana">0</b></div>
+    </div>
+    <div class="tools">
+      <button id="btnMap" type="button">课程地图</button>
+      <button id="btnBook" type="button">知识本</button>
+      <button id="btnReset" type="button">重来</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 标题页 -->
+    <section id="titleScreen" class="screen">
+      <p class="eyebrow">佛学入门 · 交互原型</p>
+      <h1 class="logo">觉路<span class="logo-sub">从一卷经文开始</span></h1>
+      <p class="lede">你走进社区图书室，翻开一本只有两百多字的《心经》。<br>五卷二十章，每章十分钟：历史、义理、路径、宗派，还有那些最容易听错的词。</p>
+      <div class="title-actions">
+        <button id="btnStart" class="btn primary big" type="button">开始 · v3c2 空：色即是空</button>
+        <button id="btnContinue" class="btn big" type="button" hidden>继续上次</button>
+        <p id="continueHint" class="hint"></p>
+        <button id="btnTitleMap" class="btn subtle" type="button">看看课程地图</button>
+      </div>
+      <p class="proto-note">原型只做了 20 章里的 1 章（v3c2）。<br>全部内容离线可用，进度存在本机浏览器里。</p>
+    </section>
+
+    <!-- 阅读页 -->
+    <section id="playScreen" class="screen" hidden>
+      <div class="chapter-head">
+        <span class="vol" id="chapterVol">卷三 · 空与解脱</span>
+        <h2 id="chapterTitle">空：色即是空</h2>
+      </div>
+      <div class="stage-card">
+        <div id="lines"></div>
+        <div id="actions"></div>
+      </div>
+      <p class="continue-hint" style="margin-top:12px">点击下方按钮或按空格 / 回车继续。</p>
+    </section>
+
+    <!-- 章末 -->
+    <section id="endScreen" class="screen" hidden>
+      <div class="end-card">
+        <p class="kicker">v3c2 · 章末</p>
+        <h2 id="endTitle">带着问题继续</h2>
+        <p id="endText"></p>
+        <div class="end-stats">
+          <div class="end-stat"><span>闻</span><b id="endSuta">0</b></div>
+          <div class="end-stat"><span>思</span><b id="endCinta">0</b></div>
+          <div class="end-stat"><span>修</span><b id="endBhavana">0</b></div>
+          <div class="end-stat"><span>知识卡</span><b id="endCards">0</b></div>
+        </div>
+        <div class="end-actions">
+          <button id="btnEndBook" class="btn" type="button">打开知识本</button>
+          <button id="btnEndMap" class="btn" type="button">课程地图</button>
+          <button id="btnEndRestart" class="btn" type="button">再读一遍</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="close-x" id="modalClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ 术语表 ============ */
+  const TERMS = {
+    rupa: { zh: "色", pali: "rūpa", def: "物质现象，包括身体与外部物质界。五蕴之一，不是「颜色」也不是「美色」。" },
+    sunyata: { zh: "空", pali: "śūnyatā", def: "没有独立不变的自性，依因缘条件而成立。空不是虚无。" }
+  };
+
+  /* ============ 知识卡 ============ */
+  const KNOWLEDGE = {
+    k_rupa: {
+      type: "concept", typeLabel: "概念卡", cat: "核心义理",
+      title: "色（rūpa）",
+      text: "色是五蕴之一，指物质现象，包括身体（内色）与外部物质界（外色）。",
+      misread: "常见误解：以为「色」是颜色、美色或情欲。",
+      example: "例子：桌子、身体、山、水，都属于色。",
+      remember: "「色即是空」说的是物质现象没有独立不变的自性。",
+      sources: ["《般若波罗蜜多心经》（T08, no. 251）", "《杂阿含经》五蕴相关经文"]
+    },
+    k_sunyata: {
+      type: "concept", typeLabel: "概念卡", cat: "核心义理",
+      title: "空（śūnyatā）",
+      text: "空指一切法没有独立不变的自性，依因缘条件而成立。",
+      misread: "常见误解：空等于「什么都没有」「一切都无意义」。",
+      example: "例子：镜中像、水中月、手机里的文件夹——名字和用处都在，独立实体找不到。",
+      remember: "「以有空义故，一切法得成」：空说明事物依赖条件，因此可以改变、可以修行。",
+      sources: ["《般若波罗蜜多心经》（T08, no. 251）", "龙树《中论》卷四（T30, no. 1564）"]
+    },
+    k_contrast_empty_nihilism: {
+      type: "contrast", typeLabel: "对照卡", cat: "易混辨析",
+      title: "空 vs 虚无",
+      text: "「空」最常被听成「什么都没有」。下面这张表把两者摆在一起。",
+      rows: [
+        ["", "常见误解：虚无", "教理：空"],
+        ["主张", "什么都没有、不存在、无意义", "没有独立不变的自性，依条件而有"],
+        ["与因果", "因果也作废", "空不坏因果，「以有空义故，一切法得成」"],
+        ["比喻", "龟毛兔角（完全不存在）", "水中月、镜中像（依缘而现）"]
+      ],
+      remember: "空不是「没有」，是「没有独立自存的本性」。",
+      sources: ["《中论》卷四（T30, no. 1564）", "《般若波罗蜜多心经》（T08, no. 251）"]
+    }
+  };
+
+  /* ============ 章节数据（v3c2） ============ */
+  const CHAPTER = {
+    id: "v3c2",
+    volume: "卷三 · 空与解脱",
+    title: "空：色即是空",
+    stage: "思",
+    start: "open",
+    nodes: {
+      open: {
+        lines: [
+          { n: "社区图书室靠窗的旧木桌，下午。桌上摊着一本薄薄的《心经》。" },
+          { n: "你在最里面那排书架前站了很久，最后抽出这本薄得不像话的书。" },
+          { s: "lin", t: "找到了？那本《心经》只有两百多个字。很多人第一次读，就是被第一句绊住的。" },
+          { n: "你翻开第一页。竖排的字，纸有点发黄。" },
+          { me: "「色即是空，空即是色」。这八个字，好像在哪听过，又好像完全没听懂。" },
+          { s: "lin", t: "先别急着查解释。你第一反应是什么？说给我听听。" },
+          { term: "rupa" }
+        ],
+        choice: {
+          prompt: "你第一反应是？",
+          options: [
+            { t: "「色是颜色，所以是叫我们别被美色迷惑吧。」", flag: "read_color",
+              reply: [{ s: "lin", t: "这个读法很常见。不过经里的「色」比颜色大得多——它包括你的身体，也包括桌子、椅子、山和水。我们先把这个词放对位置。" }] },
+            { t: "「色是身体和物质，空是说它们没有固定的本质。」", flag: "read_form",
+              reply: [{ s: "lin", t: "你已经走到门口了。等下我们看经文自己怎么说，再决定这个「没有固定的本质」够不够准确。" }] },
+            { t: "「我看不懂，先看看它到底在说什么。」", flag: "read_open",
+              reply: [{ s: "lin", t: "这个态度最好。看不懂就说不懂，比硬猜强。来，往下读。" }] }
+          ],
+          go: "quote1"
+        }
+      },
+      quote1: {
+        lines: [
+          { n: "林老师把书往你这边推了推。" },
+          { quote: { text: "观自在菩萨，行深般若波罗蜜多时，照见五蕴皆空，度一切苦厄。\n舍利子，色不异空，空不异色；色即是空，空即是色。受想行识，亦复如是。",
+                     source: { text: "《般若波罗蜜多心经》", ref: "T08, no. 251 · 玄奘译" } } },
+          { s: "lin", t: "注意前面一句：「照见五蕴皆空」。它不是单独讲「色」，是把「色、受、想、行、识」五样一起讲了。" },
+          { s: "lin", t: "所以「色即是空」不在说「美色是空的」，它在说：你眼前这些物质现象，没有独立不变的自性。" },
+          { know: "k_rupa" },
+          { term: "sunyata" }
+        ],
+        go: "parable"
+      },
+      parable: {
+        lines: [
+          { n: "林老师从抽屉里拿出一面小镜子，放在你面前。" },
+          { s: "lin", t: "你看，镜子里有你的脸。现在回答我：镜子里那张脸，有，还是没有？" }
+        ],
+        choice: {
+          prompt: "镜子里那张脸，有还是没有？",
+          options: [
+            { t: "「有啊，我看得清清楚楚。」", flag: "mirror_has",
+              reply: [{ s: "lin", t: "看得见，摸得着吗？你伸手去摸，摸到的是玻璃。所以它「有」，但不是你以为的那种有。" }] },
+            { t: "「没有，那只是反光。」", flag: "mirror_none",
+              reply: [{ s: "lin", t: "反光也需要条件：光、镜子、你的脸，少一样就没有。所以它也不是「什么都没有」。" }] },
+            { t: "「有，但它不是自己独立存在的。」", flag: "mirror_dependent",
+              reply: [{ s: "lin", t: "这句最接近经里的意思。镜子里的脸依条件而现，没有自己的实体——经里用「水中月」「镜中像」来讲这个。" }] }
+          ],
+          go: "parable2"
+        }
+      },
+      parable2: {
+        lines: [
+          { n: "林老师把镜子收回去。" },
+          { s: "lin", t: "再给你一个对照。龟毛兔角——乌龟的毛、兔子的角——你听过谁真的见过吗？" },
+          { me: "没有，那根本不存在。" },
+          { s: "lin", t: "对。龟毛兔角是「完全没有」；镜中像是「依条件而现，但没有实体」。这两个别搞混。「空」说的是后面这一种。" },
+          { know: "k_contrast_empty_nihilism" }
+        ],
+        go: "quote2"
+      },
+      quote2: {
+        lines: [
+          { n: "林老师又抽出一本更厚的书，翻到折角的一页。" },
+          { quote: { text: "众因缘生法，我说即是空，亦为是假名，亦是中道义。\n以有空义故，一切法得成；若无空义者，一切皆不成。",
+                     source: { text: "龙树《中论》卷四〈观四谛品〉", ref: "T30, no. 1564 · 鸠摩罗什译" } } },
+          { s: "lin", t: "龙树把话说得更白：因为事物是因缘生的，所以说它「空」；也因为它空，才能安立名字、才能成立因果。" },
+          { s: "lin", t: "空不是把一切抹掉。空是让一切能够成立的条件。" },
+          { n: "你想起手机里那个叫「论文」的文件夹：点进去有 12 个文件。文件夹本身摸不到，但你能用它、能丢东西进去、能删掉它。名字是真的，用处是真的，独立存在的「文件夹」找不到。" }
+        ],
+        go: "perspective"
+      },
+      perspective: {
+        persp: {
+          title: "换个角度看：同一个「空」字",
+          views: [
+            { who: "须菩提 · 般若经的提问者",
+              text: "「须菩提！凡所有相，皆是虚妄。若见诸相非相，即见如来。」\n你看到的这一切相，都是因缘和合，没有固定不变的自体。连「空」这个字也不要抓着不放——法尚应舍，何况非法。你若把「空」当成一个东西去抓，那又是一种相。",
+              src: "《金刚般若波罗蜜经》 T08, no. 235 · 鸠摩罗什译" },
+            { who: "说一切有部论师",
+              text: "我们并不否认「空」。但「空」在我们这里，主要指人无我——五蕴里找不到一个恒常主宰的「我」。至于构成世界的法，地水火风、色声香味触，这些法体是实有的，过去、现在、未来三世都在。「空」是空掉「我」，不是空掉「法」。",
+              src: "《阿毗达磨大毗婆沙论》 T27, no. 1545" }
+          ],
+          note: "本节点并列两派说法，各标出处。课程不裁决谁对；后续 v5c2「中观 vs 唯识」会再回来。"
+        },
+        lines: [
+          { s: "lin", t: "这两种说法，谁对？这门课不替你选。你只要记住：同一个字，在部派佛教和大乘般若里，指的范围不一样。" },
+          { ifFlag: "read_color", s: "lin", t: "你先想到颜色，也不奇怪。汉语的「色」和经里的「色」本来就不是一个词。" }
+        ],
+        go: "concept"
+      },
+      concept: {
+        lines: [
+          { s: "lin", t: "今天记住三件事就够。" },
+          { n: "1. 色（rūpa）：物质现象，包括身体和外部世界，不是「颜色」也不是「美色」。\n2. 空（śūnyatā）：没有独立不变的自性，依条件而有。它和「虚无」不是一回事。\n3. 色空不二：经里没有先把「色」摆在那里、再把它变没；它说「色」本来就依条件而现。" },
+          { s: "lin", t: "下次你看到「四大皆空」，可以想想今天这面镜子。" },
+          { know: "k_sunyata" }
+        ],
+        go: "reflect"
+      },
+      reflect: {
+        end: true,
+        lines: [],
+        reflect: {
+          prompt: "今天这一课，哪一句你想再读一遍？",
+          options: [
+            { t: "「色不异空，空不异色。」", reply: "这句把「色」和「空」放在同一句里。下一课讲二谛时，我们会再看它一次。" },
+            { t: "「众因缘生法，我说即是空，亦为是假名，亦是中道义。」", reply: "龙树这四句，是整部《中论》的骨架。可以抄下来，慢慢读。" },
+            { t: "「龟毛兔角 vs 水中月。」", reply: "这两个比喻一个讲「完全没有」，一个讲「依缘而现」。分清了，就跨过了「空=虚无」这道坎。" }
+          ],
+          practice: { label: "坐下来，观察五次呼吸" },
+          freeText: true
+        }
+      }
+    },
+    endings: [
+      { id: "read_color", ifFlag: "read_color", title: "从颜色走进空",
+        text: "你先把它当成「美色」，然后发现经里的「色」比颜色大得多。这条路很多读者都走过。" },
+      { id: "read_form", ifFlag: "read_form", title: "从物质走进空",
+        text: "你一开始就摸到了「物质现象」这一层，接下来只需要把「无自性」和「虚无」分开。" },
+      { id: "read_open", ifFlag: "read_open", title: "带着问题继续",
+        text: "你说看不懂，这是最诚实的一步。下一课会再给你一面镜子。" },
+      { id: "default", title: "空这个字，你已经在心里转了一圈",
+        text: "下一课，我们看龙树怎么用「八不」把它说透。" }
+    ]
+  };
+
+  /* ============ 课程地图 ============ */
+  const MAP = [
+    { vol: "卷一 · 历史线「法从哪里来」", chapters: [
+      ["v1c1","沙门时代：他为什么出发"],["v1c2","初转法轮：四圣谛与八正道"],
+      ["v1c3","雨季的五百人：结集与口传"],["v1c4","一分为二：部派、阿育王、大乘"]]},
+    { vol: "卷二 · 义理线 I「世界与我」", chapters: [
+      ["v2c1","会变化的东西：无常与三法印"],["v2c2","一个人由什么组成：五蕴"],
+      ["v2c3","事情怎么成的：缘起与十二因缘"],["v2c4","心里的因果：业与轮回"]]},
+    { vol: "卷三 · 义理线 II「空与解脱」", chapters: [
+      ["v3c1","谁在轮回：无我"],["v3c2","空：色即是空"],
+      ["v3c3","龙树、唯识与如来藏：三张地图"],["v3c4","火熄灭之后：涅槃与无为"]]},
+    { vol: "卷四 · 路径线「路怎么走」", chapters: [
+      ["v4c1","戒定慧：三学与三十七道品"],["v4c2","南传之路：四向四果与十六观智"],
+      ["v4c3","菩萨之路：菩提心、六度与十地"],["v4c4","汉传与藏传：禅、净、天台、华严、律与道次第"]]},
+    { vol: "卷五 · 宗派地图「谁怎么看」", chapters: [
+      ["v5c1","部派佛教：说一切有部 vs 经量部"],["v5c2","中观 vs 唯识：空到什么程度"],
+      ["v5c3","如来藏与佛性：一阐提能成佛吗？"],["v5c4","世界的佛教：八宗、四派、南传与近现代"]]}
+  ];
+
+  /* ============ 测验 ============ */
+  const QUIZ = [
+    { q: "1. 「色即是空」里的「色」指的是什么？",
+      opts: ["颜色", "物质现象（身体与物质界）", "美色"], answer: 1,
+      why: "经里的「色」是五蕴之一，范围比现代汉语的「颜色」大得多。" },
+    { q: "2. 「空」的意思是？",
+      opts: ["什么都没有", "没有独立不变的自性，依条件而有", "一切都是假的"], answer: 1,
+      why: "空不是虚无；「以有空义故，一切法得成」。" },
+    { q: "3. 「龟毛兔角」和「水中月」的区别是？",
+      opts: ["两者一样", "前者是完全不存在，后者是依条件而现、没有实体", "前者依条件而现，后者完全不存在"], answer: 1,
+      why: "龟毛兔角比喻「完全没有」；水中月比喻「依缘而现而无自性」。" }
+  ];
+
+  /* ============ 状态与存档 ============ */
+  const SAVE_KEY = "juelu.save.v1";
+  const state = {
+    node: null, idx: 0, phase: "lines",
+    flags: {}, stats: { suta: 0, cinta: 0, bhavana: 0 }, cards: [],
+    reflect: { choice: null, text: "", practice: false },
+    done: false, chosen: {}, afterReply: null
+  };
+  let ui = { allLines: [], idx: 0, phase: "lines", afterReply: null, nodeId: null };
+
+  function save(){
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        node: state.node, idx: state.idx, phase: state.phase,
+        flags: state.flags, stats: state.stats, cards: state.cards,
+        reflect: state.reflect, done: state.done,
+        chosen: state.chosen, afterReply: state.afterReply
+      }));
+    } catch(e){}
+  }
+  function loadSave(){
+    try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); return s; } catch(e){ return null; }
+  }
+  function clearSave(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} }
+
+  /* ============ DOM 快捷 ============ */
+  const $ = (id) => document.getElementById(id);
+  const titleScreen = $("titleScreen"), playScreen = $("playScreen"), endScreen = $("endScreen");
+  const linesEl = $("lines"), actionsEl = $("actions");
+  const modal = $("modal"), modalTitle = $("modalTitle"), modalBody = $("modalBody");
+
+  function showScreen(which){
+    titleScreen.hidden = which !== "title";
+    playScreen.hidden = which !== "play";
+    endScreen.hidden = which !== "end";
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "auto" : "auto" });
+  }
+
+  function updateHud(){
+    const s = state.stats;
+    $("numSuta").textContent = s.suta; $("numCinta").textContent = s.cinta; $("numBhavana").textContent = s.bhavana;
+    $("barSuta").style.width = Math.min(100, s.suta * 12) + "%";
+    $("barCinta").style.width = Math.min(100, s.cinta * 12) + "%";
+    $("barBhavana").style.width = Math.min(100, s.bhavana * 20) + "%";
+  }
+  function addStat(k, n){
+    state.stats[k] = (state.stats[k] || 0) + n;
+    updateHud();
+  }
+
+  let toastTimer = null;
+  function toast(msg){
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  /* ============ 渲染行 ============ */
+  const SPEAKERS = { lin: { name: "林老师", initial: "林" } };
+
+  function el(tag, cls, text){
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function renderLineObj(obj){
+    const frag = document.createDocumentFragment();
+    if (obj.ifFlag && !state.flags[obj.ifFlag]) return frag;
+
+    if (obj.n != null) {
+      frag.appendChild(el("div", "line narration", obj.n));
+    } else if (obj.me != null) {
+      frag.appendChild(el("div", "line me", obj.me));
+    } else if (obj.s != null) {
+      const sp = SPEAKERS[obj.s] || { name: obj.s, initial: obj.s.slice(0,1) };
+      const wrap = el("div", "line dialogue");
+      wrap.appendChild(el("div", "avatar", sp.initial));
+      const body = el("div", "body");
+      body.appendChild(el("span", "speaker", sp.name));
+      body.appendChild(el("div", "text", obj.t));
+      wrap.appendChild(body);
+      frag.appendChild(wrap);
+    } else if (obj.quote != null) {
+      const q = el("div", "quote");
+      q.appendChild(document.createTextNode(obj.quote.text));
+      if (obj.quote.source) {
+        const src = el("span", "src", "—— " + obj.quote.source.text + (obj.quote.source.ref ? "（" + obj.quote.source.ref + "）" : ""));
+        q.appendChild(src);
+      }
+      frag.appendChild(q);
+    } else if (obj.term != null) {
+      const t = TERMS[obj.term];
+      if (t) {
+        const box = el("div", "term");
+        box.appendChild(el("b", null, t.zh + " · " + t.pali));
+        box.appendChild(el("span", null, t.def));
+        frag.appendChild(box);
+      }
+    } else if (obj.note != null) {
+      frag.appendChild(el("div", "line note-line", obj.note));
+    }
+    return frag;
+  }
+
+  function renderLines(){
+    linesEl.innerHTML = "";
+    ui.lines.forEach((obj) => linesEl.appendChild(renderLineObj(obj)));
+  }
+
+  function renderPerspective(p){
+    const wrap = el("div", "persp");
+    wrap.appendChild(el("h4", null, p.title || "换个角度看"));
+    p.views.forEach((v) => {
+      const card = el("div", "persp");
+      card.appendChild(el("div", "who", v.who));
+      const para = el("p");
+      para.textContent = v.text;
+      card.appendChild(para);
+      if (v.src) card.appendChild(el("div", "src", "—— " + v.src));
+      wrap.appendChild(card);
+    });
+    if (p.note) wrap.appendChild(el("div", "persp-note", p.note));
+    linesEl.appendChild(wrap);
+  }
+
+  /* ============ 节点推进 ============ */
+  function startChapter(){
+    state.node = CHAPTER.start; state.idx = 0; state.phase = "lines";
+    state.flags = {}; state.stats = { suta: 0, cinta: 0, bhavana: 0 }; state.cards = [];
+    state.reflect = { choice: null, text: "", practice: false };
+    state.done = false; state.chosen = {}; state.afterReply = null;
+    ui = { allLines: [], idx: 0, phase: "lines", afterReply: null, nodeId: null };
+    updateHud();
+    showScreen("play");
+    enterNode(CHAPTER.start);
+  }
+
+  function enterNode(id){
+    const node = CHAPTER.nodes[id];
+    if (!node) { showEnd(); return; }
+    state.node = id; state.idx = 0; state.phase = "lines"; state.afterReply = null;
+    ui = { allLines: (node.lines || []).slice(), idx: 0, phase: "lines", afterReply: null, nodeId: id };
+    linesEl.innerHTML = ""; actionsEl.innerHTML = "";
+    if (node.persp) renderPerspective(node.persp);
+    revealNext(true);
+  }
+
+  function revealNext(initial){
+    const node = CHAPTER.nodes[state.node];
+    if (ui.idx < ui.allLines.length) {
+      const obj = ui.allLines[ui.idx];
+      ui.idx++;
+      state.idx = ui.idx;
+      // 副作用：知识卡
+      if (obj.know != null) {
+        if (!state.cards.includes(obj.know)) {
+          state.cards.push(obj.know);
+          addStat("suta", 1);
+          const k = KNOWLEDGE[obj.know];
+          toast("知识卡已收入知识本：" + (k ? k.title : obj.know));
+        }
+      }
+      linesEl.appendChild(renderLineObj(obj));
+      save();
+      if (ui.idx < ui.allLines.length) {
+        actionsEl.innerHTML = "";
+        const row = el("div", "continue-row");
+        const btn = el("button", "btn", "继续");
+        btn.type = "button"; btn.onclick = () => revealNext();
+        row.appendChild(btn);
+        row.appendChild(el("span", "continue-hint", "空格 / 回车"));
+        actionsEl.appendChild(row);
+      } else {
+        finishLines();
+      }
+    } else {
+      finishLines();
+    }
+  }
+
+  function finishLines(){
+    const node = CHAPTER.nodes[state.node];
+    actionsEl.innerHTML = "";
+    if (ui.afterReply) {
+      const next = ui.afterReply;
+      ui.afterReply = null; state.afterReply = null;
+      const row = el("div", "continue-row");
+      const btn = el("button", "btn primary", "继续");
+      btn.type = "button"; btn.onclick = () => { enterNode(next); };
+      row.appendChild(btn);
+      actionsEl.appendChild(row);
+      save();
+      return;
+    }
+    if (node.choice && state.chosen[state.node] == null) { renderChoice(node); return; }
+    if (node.reflect) { renderReflect(node); return; }
+    // 普通继续
+    const row = el("div", "continue-row");
+    const btn = el("button", "btn primary", "继续");
+    btn.type = "button"; btn.onclick = () => { enterNode(node.go); };
+    row.appendChild(btn);
+    actionsEl.appendChild(row);
+  }
+
+  function renderChoice(node){
+    const c = node.choice;
+    actionsEl.innerHTML = "";
+    actionsEl.appendChild(el("div", "choice-prompt", c.prompt));
+    c.options.forEach((opt, oi) => {
+      const b = el("button", "opt", opt.t);
+      b.type = "button";
+      b.onclick = () => {
+        if (opt.flag) state.flags[opt.flag] = true;
+        addStat("cinta", 1);
+        state.chosen[state.node] = oi;
+        // 追加回应行
+        const replies = (opt.reply || []).slice();
+        ui.allLines = ui.allLines.concat(replies);
+        ui.afterReply = c.go;
+        save();
+        actionsEl.innerHTML = "";
+        revealNext();
+      };
+      actionsEl.appendChild(b);
+    });
+  }
+
+  function renderReflect(node){
+    const r = node.reflect;
+    actionsEl.innerHTML = "";
+    const box = el("div", "reflect-box");
+    box.appendChild(el("h4", null, r.prompt));
+
+    r.options.forEach((opt, i) => {
+      const b = el("button", "opt", opt.t);
+      b.type = "button";
+      b.style.marginBottom = "6px";
+      b.onclick = () => {
+        const first = state.reflect.choice == null;
+        state.reflect.choice = i;
+        if (first) addStat("cinta", 1);
+        // 显示回应
+        const old = box.querySelector(".reflect-reply");
+        if (old) old.remove();
+        const rep = el("div", "reflect-reply", opt.reply);
+        box.appendChild(rep);
+        save();
+      };
+      box.appendChild(b);
+    });
+    if (state.reflect.choice != null && r.options[state.reflect.choice]) {
+      box.appendChild(el("div", "reflect-reply", r.options[state.reflect.choice].reply));
+    }
+
+    if (r.freeText) {
+      const ta = el("textarea");
+      ta.placeholder = "写一句你的例子（可跳过，不打分）";
+      ta.value = state.reflect.text || "";
+      ta.oninput = () => { state.reflect.text = ta.value; save(); };
+      box.appendChild(ta);
+    }
+
+    if (r.practice) {
+      const p = el("div", "practice");
+      const ring = el("span", "breath-ring");
+      const btn = el("button", null, r.practice.label);
+      btn.type = "button";
+      const status = el("span", "continue-hint", "");
+      btn.onclick = () => {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        let n = 0;
+        const cycle = () => {
+          if (n >= 5) {
+            ring.classList.remove("in","out");
+            status.textContent = "已完成 5 次呼吸 · 已记入「修」";
+            if (!state.reflect.practice) { state.reflect.practice = true; addStat("bhavana", 1); save(); }
+            return;
+          }
+          ring.classList.add("in"); ring.classList.remove("out");
+          status.textContent = "第 " + (n + 1) + " / 5 次 · 吸气";
+          setTimeout(() => {
+            ring.classList.remove("in"); ring.classList.add("out");
+            status.textContent = "第 " + (n + 1) + " / 5 次 · 呼气";
+            setTimeout(() => { n++; cycle(); }, 3000);
+          }, 3000);
+        };
+        cycle();
+      };
+      p.appendChild(ring); p.appendChild(btn); p.appendChild(status);
+      box.appendChild(p);
+    }
+
+    actionsEl.appendChild(box);
+
+    const finish = el("button", "btn primary", "完成本章");
+    finish.type = "button";
+    finish.style.marginTop = "14px";
+    finish.onclick = () => { state.done = true; save(); showEnd(); };
+    actionsEl.appendChild(finish);
+  }
+
+  /* ============ 章末 ============ */
+  function showEnd(){
+    const ending = CHAPTER.endings.find((e) => e.ifFlag && state.flags[e.ifFlag]) || CHAPTER.endings[CHAPTER.endings.length - 1];
+    $("endTitle").textContent = ending.title;
+    $("endText").textContent = ending.text;
+    $("endSuta").textContent = state.stats.suta;
+    $("endCinta").textContent = state.stats.cinta;
+    $("endBhavana").textContent = state.stats.bhavana;
+    $("endCards").textContent = state.cards.length;
+    showScreen("end");
+  }
+
+  /* ============ 弹窗：课程地图 / 知识本 ============ */
+  function openModal(title, renderFn){
+    modalTitle.textContent = title;
+    modalBody.innerHTML = "";
+    renderFn(modalBody);
+    modal.hidden = false;
+  }
+  function closeModal(){ modal.hidden = true; }
+  $("modalClose").onclick = closeModal;
+  modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+  function renderMap(body){
+    MAP.forEach((g) => {
+      body.appendChild(el("div", "vol-title", g.vol));
+      g.chapters.forEach(([id, title]) => {
+        const row = el("div", "chap-row" + (id === "v3c2" ? " playable" : ""));
+        row.appendChild(el("span", "cid", id));
+        row.appendChild(el("span", "ctitle", title));
+        row.appendChild(el("span", "tag", id === "v3c2" ? "可玩 · 原型" : "规划中"));
+        if (id === "v3c2") {
+          row.style.cursor = "pointer";
+          row.onclick = () => { closeModal(); if (!state.node || state.done) startChapter(); else { showScreen("play"); } };
+        }
+        body.appendChild(row);
+      });
+    });
+  }
+
+  function renderBook(body){
+    body.appendChild(el("div", "vol-title", "已收集 · " + state.cards.length + " / 3"));
+    if (state.cards.length === 0) {
+      body.appendChild(el("p", "continue-hint", "还没有卡片。读完本章的经文和譬喻就会解锁。"));
+    }
+    state.cards.forEach((id) => {
+      const k = KNOWLEDGE[id];
+      if (!k) return;
+      const item = el("div", "card-item");
+      const badge = el("span", "badge" + (k.type !== "concept" ? " " + k.type : ""), k.typeLabel);
+      item.appendChild(badge);
+      item.appendChild(el("h4", null, k.title));
+      if (k.text) item.appendChild(el("p", null, k.text));
+      if (k.misread) item.appendChild(el("p", "mis", k.misread));
+      if (k.example) item.appendChild(el("p", null, k.example));
+      if (k.rows) {
+        const tb = document.createElement("table");
+        k.rows.forEach((r, ri) => {
+          const tr = document.createElement("tr");
+          r.forEach((cell) => {
+            const td = document.createElement(ri === 0 ? "th" : "td");
+            td.textContent = cell;
+            tr.appendChild(td);
+          });
+          tb.appendChild(tr);
+        });
+        item.appendChild(tb);
+      }
+      if (k.remember) item.appendChild(el("p", null, "记住：" + k.remember));
+      if (k.sources) item.appendChild(el("div", "src", "出处：" + k.sources.join("；")));
+      body.appendChild(item);
+    });
+
+    body.appendChild(el("div", "vol-title", "小测 · 3 题（答错给解释，不扣分）"));
+    QUIZ.forEach((q, qi) => {
+      const box = el("div", "quiz-q");
+      box.appendChild(el("p", null, q.q));
+      const why = el("div", "quiz-why", "");
+      q.opts.forEach((opt, oi) => {
+        const b = el("button", "quiz-opt", opt);
+        b.type = "button";
+        b.onclick = () => {
+          box.querySelectorAll(".quiz-opt").forEach((x) => x.classList.remove("correct","wrong"));
+          if (oi === q.answer) {
+            b.classList.add("correct");
+            why.textContent = "✓ 对。" + q.why;
+          } else {
+            b.classList.add("wrong");
+            why.textContent = "✗ 再看一眼：" + q.why;
+          }
+        };
+        box.appendChild(b);
+      });
+      box.appendChild(why);
+      body.appendChild(box);
+    });
+  }
+
+  /* ============ 事件绑定 ============ */
+  $("btnStart").onclick = startChapter;
+  $("btnContinue").onclick = () => { resume(); };
+  $("btnTitleMap").onclick = () => openModal("课程地图 · 五卷 20 章", renderMap);
+  $("btnMap").onclick = () => openModal("课程地图 · 五卷 20 章", renderMap);
+  $("btnBook").onclick = () => openModal("知识本", renderBook);
+  $("btnEndBook").onclick = () => openModal("知识本", renderBook);
+  $("btnEndMap").onclick = () => openModal("课程地图 · 五卷 20 章", renderMap);
+  $("btnEndRestart").onclick = () => { clearSave(); startChapter(); };
+  $("btnReset").onclick = () => {
+    if (confirm("清空进度，从头开始？")) { clearSave(); state.node = null; state.done = false; showScreen("title"); refreshTitle(); }
+  };
+
+  function refreshTitle(){
+    const s = loadSave();
+    const has = s && s.node && !s.done;
+    $("btnContinue").hidden = !has;
+    $("continueHint").textContent = has ? "上次停在 v3c2「空：色即是空」" : "";
+  }
+
+  function resume(){
+    const s = loadSave();
+    if (!s || !s.node) { startChapter(); return; }
+    Object.assign(state, {
+      node: s.node, idx: s.idx || 0, phase: s.phase || "lines",
+      flags: s.flags || {}, stats: s.stats || { suta:0, cinta:0, bhavana:0 },
+      cards: s.cards || [], reflect: s.reflect || { choice:null, text:"", practice:false },
+      done: !!s.done, chosen: s.chosen || {}, afterReply: s.afterReply || null
+    });
+    updateHud();
+    if (state.done) { showEnd(); return; }
+    const node = CHAPTER.nodes[state.node];
+    if (!node) { startChapter(); return; }
+    showScreen("play");
+    // 恢复到上次节点：重放已读行（含已选选项的回应），停在可继续状态
+    let all = (node.lines || []).slice();
+    if (node.choice && state.chosen[state.node] != null) {
+      const opt = node.choice.options[state.chosen[state.node]];
+      if (opt) all = all.concat((opt.reply || []).slice());
+    }
+    const idx = Math.min(state.idx || 0, all.length);
+    ui = { allLines: all, idx: idx, phase: "lines", afterReply: state.afterReply || null, nodeId: state.node };
+    linesEl.innerHTML = "";
+    if (node.persp) renderPerspective(node.persp);
+    for (let i = 0; i < ui.idx; i++) {
+      linesEl.appendChild(renderLineObj(ui.allLines[i]));
+    }
+    if (ui.idx < ui.allLines.length) {
+      actionsEl.innerHTML = "";
+      const row = el("div", "continue-row");
+      const btn = el("button", "btn", "继续");
+      btn.type = "button"; btn.onclick = () => revealNext();
+      row.appendChild(btn);
+      actionsEl.appendChild(row);
+    } else {
+      finishLines();
+    }
+  }
+
+  // 键盘：空格 / 回车推进
+  document.addEventListener("keydown", (e) => {
+    if (modal.hidden === false) { if (e.key === "Escape") closeModal(); return; }
+    if (playScreen.hidden) return;
+    if (e.key === " " || e.key === "Enter") {
+      if (document.activeElement && (document.activeElement.tagName === "TEXTAREA" || document.activeElement.tagName === "INPUT")) return;
+      const btn = actionsEl.querySelector("button.btn");
+      if (btn) { e.preventDefault(); btn.click(); }
+      else if (actionsEl.querySelector(".opt") && ui.idx < ui.allLines.length) { /* 无 */ }
+    }
+  });
+
+  /* ============ 初始化 ============ */
+  updateHud();
+  refreshTitle();
+  showScreen("title");
+})();
+</script>
+</body>
+</html>

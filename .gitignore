@@ -1,0 +1,6 @@
+tmp/
+.alma-snapshots/
+work/sim4primary/
+node_modules/
+.DS_Store
+*.log
