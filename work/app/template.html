@@ -208,13 +208,25 @@
   .bg-decor{position:fixed;inset:0;z-index:0;pointer-events:none;user-select:none;overflow:hidden;color:var(--accent2);mix-blend-mode:multiply}
   .bg-decor svg{display:block;pointer-events:none}
   .bg-mountains{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;max-height:200px}
-  .corner-pine{position:absolute;top:calc(96px + var(--safe-t));right:max(8px, var(--safe-r));width:150px;height:150px;color:var(--accent);opacity:.24}
-  .corner-eave{position:absolute;left:max(8px, var(--safe-l));bottom:calc(44px + var(--safe-b));width:170px;height:96px;color:var(--accent);opacity:.18}
-  .corner-lotus{position:absolute;right:max(12px, var(--safe-r));bottom:calc(88px + var(--safe-b));width:90px;height:54px;color:var(--accent2);opacity:.32}
-  .smoke{position:absolute;left:max(12px, var(--safe-l));bottom:calc(70px + var(--safe-b));width:44px;height:96px;color:var(--accent);opacity:.16;transform-origin:50% 100%;animation:smoke-drift 7s ease-in-out infinite alternate}
-  @keyframes smoke-drift{from{transform:translateY(2px) scaleX(1);opacity:.12}to{transform:translateY(-3px) scaleX(1.05);opacity:.22}}
+  .corner-pine{position:absolute;top:calc(96px + var(--safe-t));right:max(8px, var(--safe-r));width:150px;height:150px;color:var(--accent);opacity:.34}
+  .corner-eave{position:absolute;left:max(8px, var(--safe-l));bottom:calc(44px + var(--safe-b));width:170px;height:96px;color:var(--accent);opacity:.26}
+  .corner-lotus{position:absolute;right:max(12px, var(--safe-r));bottom:calc(88px + var(--safe-b));width:90px;height:54px;color:var(--accent2);opacity:.45}
+  .smoke{position:absolute;left:max(12px, var(--safe-l));bottom:calc(70px + var(--safe-b));width:44px;height:96px;color:var(--accent);opacity:.24;transform-origin:50% 100%;animation:smoke-drift 7s ease-in-out infinite alternate}
+  @keyframes smoke-drift{from{transform:translateY(2px) scaleX(1);opacity:.18}to{transform:translateY(-3px) scaleX(1.05);opacity:.32}}
   @media (prefers-reduced-motion:reduce){.smoke{animation:none}}
-  .cloud-div{display:block;width:min(320px,72%);height:auto;margin:0 auto 18px;color:var(--accent);opacity:.34}
+  .cloud-div{display:block;width:min(320px,72%);height:auto;margin:0 auto 18px;color:var(--accent);opacity:.5}
+  .corner-pagoda{position:absolute;right:14%;bottom:calc(96px + var(--safe-b));width:92px;height:122px;color:var(--accent);opacity:.18}
+  .title-moon{position:absolute;top:34px;right:9%;width:110px;height:110px;border-radius:50%;border:1px solid rgba(195,154,85,.4);background:radial-gradient(circle,rgba(195,154,85,.12),rgba(195,154,85,0) 70%);pointer-events:none}
+  .title-scene{width:100%;margin:30px auto 0;color:var(--accent2);opacity:.85;pointer-events:none}
+  .title-scene svg{display:block;width:100%;height:auto;max-height:230px}
+  #titleScreen{position:relative}
+  .stage-card{position:relative;overflow:hidden}
+  .card-deco{position:absolute;pointer-events:none;color:var(--accent);z-index:0}
+  .card-pine{top:8px;right:8px;width:88px;height:88px;opacity:.17}
+  .card-eave{bottom:6px;left:6px;width:120px;height:68px;opacity:.14}
+  .head-lotus{width:26px;height:16px;color:var(--accent2);opacity:.75;align-self:center;flex:0 0 auto}
+  .end-scene{max-width:720px;margin:18px auto 0;opacity:.75}
+  #lines,#actions{position:relative;z-index:1}
   .zen-lotus{position:absolute;top:16px;right:18px;width:64px;height:38px;color:var(--accent2);opacity:.36;pointer-events:none}
   .end-card{position:relative}
   .brand-mark{color:var(--accent2);opacity:.8}
@@ -252,16 +264,24 @@
     .nb-tools input,.nb-tools select{min-height:44px}
     .slot .slot-actions button{min-height:44px;flex:1}
     .bg-decor .corner-pine,.bg-decor .corner-eave,.bg-decor .corner-lotus,.bg-decor .smoke{display:none}
-    .bg-mountains{max-height:120px;opacity:.85}
+    .bg-mountains{max-height:120px;opacity:.9}
+    .corner-pagoda{display:block;right:6%;bottom:calc(110px + var(--safe-b));width:62px;height:82px;opacity:.2}
     .zen-lotus{width:52px;height:31px;top:12px;right:12px}
+    .title-moon{width:76px;height:76px;top:18px;right:5%}
+    .title-scene{margin-top:22px}
+    .title-scene svg{max-height:170px}
+    .card-pine{width:64px;height:64px;opacity:.18}
+    .card-eave{width:86px;height:48px;opacity:.14}
+    .head-lotus{width:22px;height:14px}
+    .end-scene{max-height:150px;margin-top:12px}
   }
 </style>
 </head>
 <body class="fs-m">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="z-mountain" viewBox="0 0 900 180">
-    <path fill="currentColor" fill-opacity=".06" d="M0 180V96C80 62 160 70 240 92C330 116 420 96 500 64C560 41 640 52 700 78C780 112 860 104 900 84V180Z"/>
-    <path fill="currentColor" fill-opacity=".10" d="M0 180V138C90 108 190 122 280 140C380 160 470 138 560 116C660 92 780 112 900 148V180Z"/>
+    <path fill="currentColor" fill-opacity=".10" d="M0 180V96C80 62 160 70 240 92C330 116 420 96 500 64C560 41 640 52 700 78C780 112 860 104 900 84V180Z"/>
+    <path fill="currentColor" fill-opacity=".16" d="M0 180V138C90 108 190 122 280 140C380 160 470 138 560 116C660 92 780 112 900 148V180Z"/>
   </symbol>
   <symbol id="z-pine" viewBox="0 0 140 140">
     <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -296,6 +316,17 @@
       <path d="M50 48v8"/>
     </g>
   </symbol>
+  <symbol id="z-pagoda" viewBox="0 0 120 160">
+    <g fill="currentColor" fill-opacity=".55">
+      <path d="M60 4l4 18H56z"/>
+      <path d="M38 28h44l-6 14H44z"/>
+      <path d="M30 44h60l-8 18H38z"/>
+      <path d="M22 64h76l-10 22H32z"/>
+      <rect x="38" y="86" width="44" height="10"/>
+      <rect x="48" y="96" width="8" height="30"/>
+      <rect x="64" y="96" width="8" height="30"/>
+    </g>
+  </symbol>
   <symbol id="z-smoke" viewBox="0 0 60 130">
     <g fill="none" stroke="currentColor" stroke-linecap="round">
       <path stroke-width="2" fill-opacity=".45" fill="currentColor" d="M22 112h16l3 10H19Z M18 96c0-6 6-10 12-10s12 4 12 10c0 8-5 16-12 16s-12-8-12-16Z"/>
@@ -310,6 +341,7 @@
   <svg class="corner-eave" viewBox="0 0 160 90"><use href="#z-eave"/></svg>
   <svg class="corner-lotus" viewBox="0 0 100 60"><use href="#z-lotus"/></svg>
   <svg class="smoke" viewBox="0 0 60 130"><use href="#z-smoke"/></svg>
+  <svg class="corner-pagoda" viewBox="0 0 120 160"><use href="#z-pagoda"/></svg>
 </div>
 <div id="app">
   <header id="topbar">
@@ -334,6 +366,7 @@
 
   <main>
     <section id="titleScreen" class="screen">
+      <div class="title-moon" aria-hidden="true"></div>
       <p class="eyebrow">佛学入门 · 五卷二十章</p>
       <h1 class="logo">觉路<span class="logo-sub">从一卷经文开始</span></h1>
       <p class="lede" id="titleLede">你走进社区图书室，翻开一本只有两百多字的《心经》。<br>五卷二十章，每章十分钟：历史、义理、路径、宗派，还有那些最容易听错的词。</p>
@@ -364,16 +397,30 @@
       </div>
       <p class="progress-line" id="titleProgress"></p>
       <p class="proto-note">全部内容离线可用，进度只存在这台设备的浏览器里。<br>闻 / 思 / 修三条轴只增不减，没有总分，没有排名。<br><a href="#" id="linkAbout">关于本课</a><a href="#" id="linkPrivacy">隐私</a><a href="#" id="linkDisclaimer">免责声明</a></p>
+      <div class="title-scene" aria-hidden="true">
+        <svg viewBox="0 0 900 240" preserveAspectRatio="xMidYMax meet" focusable="false">
+          <path fill="currentColor" fill-opacity=".16" d="M0 240V150C90 110 200 124 300 150C410 178 500 140 600 108C690 80 800 104 900 146V240Z"/>
+          <path fill="currentColor" fill-opacity=".26" d="M0 240V196C110 170 230 190 340 206C460 224 560 196 680 176C780 160 850 176 900 196V240Z"/>
+          <use href="#z-pagoda" x="560" y="34" width="130" height="174" style="color:var(--accent);opacity:.55"/>
+          <use href="#z-pine" x="30" y="52" width="170" height="170" style="color:var(--accent);opacity:.55"/>
+          <use href="#z-pine" x="180" y="104" width="120" height="120" style="color:var(--accent);opacity:.42"/>
+          <use href="#z-eave" x="340" y="112" width="130" height="74" style="color:var(--accent);opacity:.4"/>
+          <use href="#z-lotus" x="470" y="196" width="90" height="54" style="color:var(--accent2);opacity:.65"/>
+        </svg>
+      </div>
     </section>
 
     <section id="playScreen" class="screen" hidden>
       <div class="chapter-head">
+        <svg class="head-lotus" viewBox="0 0 100 60" aria-hidden="true" focusable="false"><use href="#z-lotus"/></svg>
         <span class="vol" id="chapterVol"></span>
         <h2 id="chapterTitle"></h2>
       </div>
       <p class="chap-meta" id="chapterMeta"></p>
       <div class="read-bar" id="readBar"><i id="readBarFill"></i></div>
       <div class="stage-card" id="stageCard">
+        <svg class="card-deco card-pine" viewBox="0 0 140 140" aria-hidden="true" focusable="false"><use href="#z-pine"/></svg>
+        <svg class="card-deco card-eave" viewBox="0 0 160 90" aria-hidden="true" focusable="false"><use href="#z-eave"/></svg>
         <div id="lines"></div>
         <div id="actions"></div>
       </div>
@@ -400,6 +447,15 @@
           <button id="btnEndBook" class="btn" type="button">知识本</button>
           <button id="btnEndRestart" class="btn" type="button">再读一遍</button>
         </div>
+      </div>
+      <div class="title-scene end-scene" aria-hidden="true">
+        <svg viewBox="0 0 900 240" preserveAspectRatio="xMidYMax meet" focusable="false">
+          <path fill="currentColor" fill-opacity=".14" d="M0 240V150C90 110 200 124 300 150C410 178 500 140 600 108C690 80 800 104 900 146V240Z"/>
+          <path fill="currentColor" fill-opacity=".22" d="M0 240V196C110 170 230 190 340 206C460 224 560 196 680 176C780 160 850 176 900 196V240Z"/>
+          <use href="#z-pagoda" x="560" y="34" width="130" height="174" style="color:var(--accent);opacity:.45"/>
+          <use href="#z-pine" x="30" y="52" width="170" height="170" style="color:var(--accent);opacity:.45"/>
+          <use href="#z-eave" x="340" y="112" width="130" height="74" style="color:var(--accent);opacity:.35"/>
+        </svg>
       </div>
     </section>
   </main>
