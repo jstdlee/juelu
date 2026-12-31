@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5efe1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="觉路">
+<meta name="mobile-web-app-capable" content="yes">
 <title>觉路 · 佛学入门</title>
 <style>
   :root{
@@ -11,19 +14,31 @@
     --accent:#8f5f2a; --accent2:#c39a55; --line:#d9c9ad; --quote:#efe3cc;
     --ok:#4f7a4a; --warn:#a44a3a; --shadow:0 10px 30px rgba(60,42,20,.10);
     --read-size:17px;
+    --safe-t:env(safe-area-inset-top, 0px);
+    --safe-r:env(safe-area-inset-right, 0px);
+    --safe-b:env(safe-area-inset-bottom, 0px);
+    --safe-l:env(safe-area-inset-left, 0px);
     --serif:"Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,serif;
     --sans:-apple-system,BlinkMacSystemFont,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
   }
   *{box-sizing:border-box}
+  html{ -webkit-tap-highlight-color:transparent; overscroll-behavior-x:none; }
   html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%;}
-  body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom);background-image:radial-gradient(circle at 20% 0%,rgba(255,255,255,.65),transparent 45%),radial-gradient(circle at 100% 100%,rgba(195,154,85,.12),transparent 50%);}
+  body{min-height:100vh;min-height:100dvh;padding-bottom:var(--safe-b);background-image:radial-gradient(circle at 20% 0%,rgba(255,255,255,.65),transparent 45%),radial-gradient(circle at 100% 100%,rgba(195,154,85,.12),transparent 50%);}
+  body.modal-open{position:fixed;left:0;right:0;width:100%;overflow:hidden;}
   body.fs-s{--read-size:15px} body.fs-m{--read-size:17px} body.fs-l{--read-size:20px}
   body.reduce-motion *{animation:none!important;transition:none!important}
   button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-  #app{max-width:980px;margin:0 auto;padding:0 16px 60px}
+  main{touch-action:pan-y pinch-zoom;}
+  #app{max-width:980px;margin:0 auto;padding:0 max(16px, var(--safe-r)) 60px max(16px, var(--safe-l));position:relative;z-index:1}
 
-  #topbar{display:flex;align-items:center;gap:14px;padding:14px 2px;flex-wrap:wrap;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(245,239,225,.94);backdrop-filter:blur(6px);z-index:20}
-  .brand{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.12em;color:var(--accent);cursor:pointer;white-space:nowrap}
+  #topbar{display:flex;align-items:center;gap:14px;padding:calc(14px + var(--safe-t)) 2px 14px;flex-wrap:wrap;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(245,239,225,.94);backdrop-filter:blur(6px);z-index:20}
+  .nav-group{display:flex;gap:4px;flex:0 0 auto}
+  .nav-btn{width:44px;height:44px;min-width:44px;border:1px solid var(--line);background:var(--paper2);border-radius:11px;font-size:20px;line-height:1;color:var(--accent);display:inline-flex;align-items:center;justify-content:center}
+  .nav-btn:hover:not(:disabled){border-color:var(--accent2)}
+  .nav-btn:disabled{opacity:.32;cursor:default}
+  .brand{display:inline-flex;align-items:center;gap:6px;font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.12em;color:var(--accent);cursor:pointer;white-space:nowrap}
+  .brand-mark{width:22px;height:14px;color:var(--accent2);flex:0 0 auto}
   .brand span{font-size:11px;letter-spacing:.18em;color:var(--muted);font-weight:400;margin-left:6px}
   .hud{display:flex;gap:12px;margin-left:auto;align-items:center}
   .axis{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
@@ -33,7 +48,7 @@
   .tools{display:flex;gap:6px}
   .tools button,.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted)}
   .tools button:hover,.ghost:hover{border-color:var(--accent2);color:var(--accent)}
-  .menu-btn{display:none;margin-left:auto;border:1px solid var(--line);background:var(--paper2);border-radius:10px;width:44px;height:40px;font-size:18px;line-height:1}
+  .menu-btn{display:none;margin-left:auto;border:1px solid var(--line);background:var(--paper2);border-radius:10px;width:44px;height:44px;font-size:18px;line-height:1}
 
   .screen{animation:fade .35s ease}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -94,7 +109,7 @@
 
   .reflect-box{background:#fffdf6;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
   .reflect-box h4{font-family:var(--serif);margin:0 0 8px;font-size:17px;color:var(--accent)}
-  .reflect-box textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--serif);font-size:15px;background:#fff;resize:vertical;margin-top:10px}
+  .reflect-box textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--serif);font-size:16px;background:#fff;resize:vertical;margin-top:10px}
   .practice{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .practice button{border:1px solid var(--accent2);background:#f6ecd7;border-radius:999px;padding:8px 16px;font-size:13px;color:#6b4d22}
   .practice button:disabled{opacity:.55;cursor:default}
@@ -121,9 +136,10 @@
 
   .modal{position:fixed;inset:0;background:rgba(35,27,16,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
   .modal[hidden]{display:none}
-  .modal-card{background:var(--paper2);border-radius:18px;max-width:780px;width:100%;max-height:86vh;overflow:auto;padding:24px 26px;box-shadow:0 20px 60px rgba(20,12,0,.35);-webkit-overflow-scrolling:touch}
+  .modal-card{background:var(--paper2);border-radius:18px;max-width:780px;width:100%;max-height:86vh;max-height:86dvh;overflow:auto;padding:24px 26px;box-shadow:0 20px 60px rgba(20,12,0,.35);-webkit-overflow-scrolling:touch}
   .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;position:sticky;top:0;background:var(--paper2);padding:4px 0 8px;z-index:2}
-  .modal-head h3{font-family:var(--serif);margin:0;font-size:22px;letter-spacing:.06em}
+  .modal-head h3{font-family:var(--serif);margin:0;font-size:22px;letter-spacing:.06em;flex:1;text-align:left}
+  .modal-back{margin-right:auto}
   .close-x{border:none;background:transparent;font-size:26px;color:var(--muted);padding:4px 10px;min-width:44px;min-height:44px}
   .vol-title{font-size:12px;letter-spacing:.16em;color:var(--accent);margin:18px 0 8px}
   .chap-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:14px;background:#fffdf7;cursor:pointer;min-height:46px}
@@ -136,10 +152,10 @@
   .chap-row.current .tag{color:var(--accent)}
 
   .nb-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-  .nb-tab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--muted);min-height:40px}
+  .nb-tab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--muted);min-height:44px}
   .nb-tab.on{background:var(--accent);color:#fff8ec;border-color:var(--accent)}
   .nb-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  .nb-tools input,.nb-tools select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;background:#fff;font-family:inherit;min-height:40px}
+  .nb-tools input,.nb-tools select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:16px;background:#fff;font-family:inherit;min-height:44px}
   .nb-tools input{flex:1;min-width:140px}
   .nb-empty{font-size:13px;color:var(--muted);padding:14px 0;line-height:1.8}
 
@@ -163,7 +179,7 @@
 
   .quiz-q{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
   .quiz-q p{margin:0 0 8px;font-family:var(--serif);font-size:15px}
-  .quiz-opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;margin-bottom:6px;font-size:14px;min-height:42px}
+  .quiz-opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;margin-bottom:6px;font-size:15px;min-height:44px}
   .quiz-opt:hover{border-color:var(--accent2)}
   .quiz-opt.correct{border-color:var(--ok);background:#eef5ea}
   .quiz-opt.wrong{border-color:var(--warn);background:#f8ebe8}
@@ -173,14 +189,14 @@
   .slot .slot-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
   .slot .slot-title{font-family:var(--serif);font-size:15px;margin:4px 0 8px}
   .slot .slot-actions{display:flex;gap:6px;flex-wrap:wrap}
-  .slot .slot-actions button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:12px;min-height:38px}
+  .slot .slot-actions button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-size:13px;min-height:44px}
   .slot .slot-actions button.primary{border-color:var(--accent2);color:var(--accent)}
   .field{margin:14px 0}
   .field label{display:block;font-size:12px;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
-  .field input[type=text],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;background:#fff;font-family:inherit}
+  .field input[type=text],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:16px;background:#fff;font-family:inherit}
   .field textarea{min-height:74px;font-family:ui-monospace,monospace;font-size:12px}
   .seg{display:flex;gap:6px}
-  .seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 6px;font-size:13px;min-height:42px}
+  .seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 6px;font-size:14px;min-height:44px}
   .seg button.on{background:var(--accent);color:#fff8ec;border-color:var(--accent)}
   .about-block h4{font-family:var(--serif);margin:16px 0 6px;font-size:16px;color:var(--accent)}
   .about-block p{font-size:14px;line-height:1.85;color:#4b4032;margin:0 0 6px}
@@ -188,15 +204,30 @@
   .menu-list{display:flex;flex-direction:column;gap:8px}
   .menu-list button{border:1px solid var(--line);background:#fffdf7;border-radius:11px;padding:14px 16px;font-size:15px;text-align:left;min-height:50px}
 
-  #toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2f2619;color:#f8efdc;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:80;max-width:86vw;text-align:center}
+  /* ============ 东方禅意装饰层 ============ */
+  .bg-decor{position:fixed;inset:0;z-index:0;pointer-events:none;user-select:none;overflow:hidden;color:var(--accent2);mix-blend-mode:multiply}
+  .bg-decor svg{display:block;pointer-events:none}
+  .bg-mountains{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;max-height:200px}
+  .corner-pine{position:absolute;top:calc(96px + var(--safe-t));right:max(8px, var(--safe-r));width:150px;height:150px;color:var(--accent);opacity:.24}
+  .corner-eave{position:absolute;left:max(8px, var(--safe-l));bottom:calc(44px + var(--safe-b));width:170px;height:96px;color:var(--accent);opacity:.18}
+  .corner-lotus{position:absolute;right:max(12px, var(--safe-r));bottom:calc(88px + var(--safe-b));width:90px;height:54px;color:var(--accent2);opacity:.32}
+  .smoke{position:absolute;left:max(12px, var(--safe-l));bottom:calc(70px + var(--safe-b));width:44px;height:96px;color:var(--accent);opacity:.16;transform-origin:50% 100%;animation:smoke-drift 7s ease-in-out infinite alternate}
+  @keyframes smoke-drift{from{transform:translateY(2px) scaleX(1);opacity:.12}to{transform:translateY(-3px) scaleX(1.05);opacity:.22}}
+  @media (prefers-reduced-motion:reduce){.smoke{animation:none}}
+  .cloud-div{display:block;width:min(320px,72%);height:auto;margin:0 auto 18px;color:var(--accent);opacity:.34}
+  .zen-lotus{position:absolute;top:16px;right:18px;width:64px;height:38px;color:var(--accent2);opacity:.36;pointer-events:none}
+  .end-card{position:relative}
+  .brand-mark{color:var(--accent2);opacity:.8}
+
+  #toast{position:fixed;left:50%;bottom:calc(26px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:#2f2619;color:#f8efdc;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:80;max-width:86vw;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   @media (max-width:720px){
-    #app{padding:0 12px 70px}
+    #app{padding:0 max(12px, var(--safe-r)) calc(70px + var(--safe-b)) max(12px, var(--safe-l))}
     .logo{font-size:46px}
     .desktop-tools{display:none}
     .menu-btn{display:inline-flex;align-items:center;justify-content:center}
-    #topbar{padding:10px 2px;gap:8px}
+    #topbar{padding:calc(10px + var(--safe-t)) 2px 10px;gap:8px}
     .brand{font-size:18px}
     .brand span{display:none}
     .hud{order:3;margin-left:0;width:100%;justify-content:space-between;gap:6px}
@@ -214,19 +245,79 @@
     .end-stats{gap:8px}
     .end-stat{min-width:72px;padding:10px 10px}
     .modal{padding:0;align-items:stretch}
-    .modal-card{max-height:100dvh;height:100dvh;border-radius:0;padding:16px 14px calc(24px + env(safe-area-inset-bottom))}
+    .modal-card{max-height:100vh;max-height:100dvh;height:100vh;height:100dvh;border-radius:0;padding:calc(16px + var(--safe-t)) max(14px, var(--safe-r)) calc(24px + var(--safe-b)) max(14px, var(--safe-l))}
     .modal-head{padding-top:6px}
     .chap-row{padding:12px;min-height:50px}
     .chap-row .tag{font-size:10px}
     .nb-tools input,.nb-tools select{min-height:44px}
-    .slot .slot-actions button{min-height:42px;flex:1}
+    .slot .slot-actions button{min-height:44px;flex:1}
+    .bg-decor .corner-pine,.bg-decor .corner-eave,.bg-decor .corner-lotus,.bg-decor .smoke{display:none}
+    .bg-mountains{max-height:120px;opacity:.85}
+    .zen-lotus{width:52px;height:31px;top:12px;right:12px}
   }
 </style>
 </head>
 <body class="fs-m">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="z-mountain" viewBox="0 0 900 180">
+    <path fill="currentColor" fill-opacity=".06" d="M0 180V96C80 62 160 70 240 92C330 116 420 96 500 64C560 41 640 52 700 78C780 112 860 104 900 84V180Z"/>
+    <path fill="currentColor" fill-opacity=".10" d="M0 180V138C90 108 190 122 280 140C380 160 470 138 560 116C660 92 780 112 900 148V180Z"/>
+  </symbol>
+  <symbol id="z-pine" viewBox="0 0 140 140">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M8 132C46 112 76 84 132 40"/>
+      <path d="M56 96C70 96 80 92 92 84"/>
+      <path d="M92 68C104 66 112 60 120 52"/>
+      <path d="M36 110l-12-8M40 108l-4-15M44 106l10-13"/>
+      <path d="M60 94l-8-14M64 92l2-16M68 90l12-10"/>
+      <path d="M96 66l-6-14M100 64l4-15M104 62l14-8"/>
+      <path d="M120 48l-2-14M124 46l8-12"/>
+      <path d="M16 124l-14-6M20 122l-10-12M24 120l4-16"/>
+    </g>
+  </symbol>
+  <symbol id="z-eave" viewBox="0 0 160 90">
+    <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 44C30 28 50 18 80 16C110 18 130 28 146 44"/>
+      <path d="M14 44C8 42 4 38 2 32C10 34 14 36 16 40"/>
+      <path d="M146 44C152 42 156 38 158 32C150 34 146 36 144 40"/>
+      <path d="M34 40C48 30 62 25 80 24C98 25 112 30 126 40"/>
+      <path d="M66 24V14C74 10 86 10 94 14V24"/>
+      <path d="M60 52h40M70 52v10M90 52v10"/>
+    </g>
+  </symbol>
+  <symbol id="z-lotus" viewBox="0 0 100 60">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M50 6C56 18 58 30 54 44C50 48 50 48 46 44C42 30 44 18 50 6Z"/>
+      <path d="M28 14C34 26 40 34 48 42"/>
+      <path d="M72 14C66 26 60 34 52 42"/>
+      <path d="M12 26C22 32 32 38 44 42"/>
+      <path d="M88 26C78 32 68 38 56 42"/>
+      <path d="M8 46C24 40 40 44 50 48C60 44 76 40 92 46"/>
+      <path d="M50 48v8"/>
+    </g>
+  </symbol>
+  <symbol id="z-smoke" viewBox="0 0 60 130">
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path stroke-width="2" fill-opacity=".45" fill="currentColor" d="M22 112h16l3 10H19Z M18 96c0-6 6-10 12-10s12 4 12 10c0 8-5 16-12 16s-12-8-12-16Z"/>
+      <path stroke-width="1.6" opacity=".45" d="M31 84C27 70 37 62 33 48C29 34 41 28 37 14C34 4 43 -2 41 -10"/>
+      <path stroke-width="1.2" opacity=".25" d="M27 84C32 72 21 64 26 50C31 36 19 30 24 16C27 6 18 0 20 -8"/>
+    </g>
+  </symbol>
+</svg>
+<div class="bg-decor" aria-hidden="true">
+  <svg class="bg-mountains" viewBox="0 0 900 180" preserveAspectRatio="xMidYMax slice"><use href="#z-mountain"/></svg>
+  <svg class="corner-pine" viewBox="0 0 140 140"><use href="#z-pine"/></svg>
+  <svg class="corner-eave" viewBox="0 0 160 90"><use href="#z-eave"/></svg>
+  <svg class="corner-lotus" viewBox="0 0 100 60"><use href="#z-lotus"/></svg>
+  <svg class="smoke" viewBox="0 0 60 130"><use href="#z-smoke"/></svg>
+</div>
 <div id="app">
   <header id="topbar">
-    <div class="brand" id="brandHome">觉路<span>佛学入门</span></div>
+    <div class="nav-group">
+      <button id="btnBack" class="nav-btn" type="button" aria-label="后退" title="后退" disabled>‹</button>
+      <button id="btnFwd" class="nav-btn" type="button" aria-label="前进" title="前进" disabled>›</button>
+    </div>
+    <div class="brand" id="brandHome"><svg class="brand-mark" viewBox="0 0 100 60" aria-hidden="true" focusable="false"><use href="#z-lotus"/></svg>觉路<span>佛学入门</span></div>
     <div class="hud">
       <div class="axis" title="闻：读到的"><span>闻</span><div class="bar"><i id="barSuta"></i></div><b id="numSuta">0</b></div>
       <div class="axis" title="思：想过的"><span>思</span><div class="bar"><i id="barCinta"></i></div><b id="numCinta">0</b></div>
@@ -246,6 +337,18 @@
       <p class="eyebrow">佛学入门 · 五卷二十章</p>
       <h1 class="logo">觉路<span class="logo-sub">从一卷经文开始</span></h1>
       <p class="lede" id="titleLede">你走进社区图书室，翻开一本只有两百多字的《心经》。<br>五卷二十章，每章十分钟：历史、义理、路径、宗派，还有那些最容易听错的词。</p>
+      <svg class="cloud-div" viewBox="0 0 480 22" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="zyun" width="60" height="22" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <path d="M8 13c0-5 6-7 8-3c2-4 8-2 7 3c-1 4-11 5-15 0Z"/>
+              <path d="M28 13h8"/>
+              <path d="M42 13c0-5 6-7 8-3c2-4 8-2 7 3c-1 4-11 5-15 0Z"/>
+            </g>
+          </pattern>
+        </defs>
+        <rect width="480" height="22" fill="url(#zyun)"/>
+      </svg>
       <div class="title-actions">
         <button id="btnStart" class="btn primary big" type="button">开始阅读 · 第一卷</button>
         <button id="btnContinue" class="btn big" type="button" hidden>继续上次</button>
@@ -279,6 +382,7 @@
 
     <section id="endScreen" class="screen" hidden>
       <div class="end-card">
+        <svg class="zen-lotus" viewBox="0 0 100 60" aria-hidden="true" focusable="false"><use href="#z-lotus"/></svg>
         <p class="kicker" id="endKicker">章末</p>
         <h2 id="endTitle">带着问题继续</h2>
         <p id="endText"></p>
@@ -304,6 +408,7 @@
 <div id="modal" class="modal" hidden>
   <div class="modal-card">
     <div class="modal-head">
+      <button class="close-x modal-back" id="btnModalBack" type="button" aria-label="返回" title="返回">‹</button>
       <h3 id="modalTitle"></h3>
       <button class="close-x" id="modalClose" type="button" aria-label="关闭">×</button>
     </div>
@@ -380,8 +485,117 @@
     titleScreen.hidden = which !== "title";
     playScreen.hidden = which !== "play";
     endScreen.hidden = which !== "end";
+    currentScreen = which;
     window.scrollTo(0, 0);
   }
+
+  /* ============ 导航历史（后退/前进 + 弹窗历史 + 滑动切页） ============ */
+  let nav = { index: 0, max: 0, key: "" };
+  let currentScreen = "title";
+  let currentModalKind = null;
+  let lockedScrollY = 0;
+  let suppressClickUntil = 0;
+
+  function routeKey(screen, chapterId, modal){
+    return [screen || "", chapterId || "", modal || ""].join("|");
+  }
+  function isValidNavState(st){
+    if (!st || st.app !== "juelu" || st.version !== 1) return false;
+    if (["title","play","end"].indexOf(st.screen) < 0) return false;
+    if ((st.screen === "play" || st.screen === "end") && !CHAPTERS[st.chapterId]) return false;
+    if (st.modal && !MODALS[st.modal]) return false;
+    return true;
+  }
+  function updateNavButtons(){
+    const b = $("btnBack"), f = $("btnFwd");
+    if (!b || !f) return;
+    const cb = nav.index > 0, cf = nav.index < nav.max;
+    b.disabled = !cb; f.disabled = !cf;
+    b.setAttribute("aria-disabled", String(!cb));
+    f.setAttribute("aria-disabled", String(!cf));
+  }
+  function canBack(){ return nav.index > 0; }
+  function canForward(){ return nav.index < nav.max; }
+  function goBack(){ if (canBack()) history.back(); }
+  function goForward(){ if (canForward()) history.forward(); }
+
+  function setRoute(screen, chapterId, modal, mode){
+    const key = routeKey(screen, chapterId, modal);
+    if (mode === "push" && key === nav.key) mode = "replace";
+    if (mode === "push") { nav.index = nav.index + 1; nav.max = nav.index; }
+    nav.key = key;
+    const st = { app: "juelu", version: 1, index: nav.index, max: nav.max, screen: screen, chapterId: chapterId || null, modal: modal || null };
+    try { history[mode === "push" ? "pushState" : "replaceState"](st, ""); } catch(e){}
+    updateNavButtons();
+  }
+
+  function lockScroll(on){
+    if (on) {
+      if (!document.body.classList.contains("modal-open")) {
+        lockedScrollY = window.scrollY || 0;
+        document.body.style.top = (-lockedScrollY) + "px";
+        document.body.classList.add("modal-open");
+      }
+    } else if (document.body.classList.contains("modal-open")) {
+      document.body.classList.remove("modal-open");
+      document.body.style.top = "";
+      window.scrollTo(0, lockedScrollY);
+    }
+  }
+
+  function renderPlay(cid){
+    const ch = CHAPTERS[cid];
+    if (!ch) return;
+    state.current = cid;
+    showScreen("play");
+    renderChapterHead();
+    const p = state.positions[cid] || { node: ch.start, idx: 0, afterReply: null };
+    enterNode(p.node || ch.start, p.idx || 0, p.afterReply || null);
+  }
+
+  function applyRoute(st){
+    currentScreen = st.screen;
+    currentModalKind = st.modal || null;
+    nav.index = st.index;
+    nav.max = Math.max(nav.max, st.max || 0, st.index);
+    nav.key = routeKey(st.screen, st.chapterId, st.modal);
+
+    if (st.modal && MODALS[st.modal]) {
+      showModalContent(st.modal);
+      modal.hidden = false;
+      lockScroll(true);
+    } else {
+      modal.hidden = true;
+      lockScroll(false);
+      currentModalKind = null;
+    }
+
+    if (st.screen === "play" && CHAPTERS[st.chapterId]) {
+      renderPlay(st.chapterId);
+    } else if (st.screen === "end" && CHAPTERS[st.chapterId]) {
+      state.current = st.chapterId;
+      showEnd(false);
+    } else {
+      showScreen("title");
+      refreshTitle();
+    }
+    updateNavButtons();
+  }
+
+  window.addEventListener("popstate", function(e){
+    const st = e.state;
+    if (!isValidNavState(st)) {
+      nav.index = 0;
+      const root = { app: "juelu", version: 1, index: 0, max: Math.max(nav.max, 0), screen: "title", chapterId: null, modal: null };
+      try { history.replaceState(root, ""); } catch(err){}
+      applyRoute(root);
+      return;
+    }
+    nav.max = Math.max(nav.max, st.max || 0, st.index);
+    const merged = Object.assign({}, st, { max: nav.max });
+    try { history.replaceState(merged, ""); } catch(err){}
+    applyRoute(merged);
+  });
 
   function updateHud(){
     const s = state.stats;
@@ -496,7 +710,7 @@
     $("chapterMeta").appendChild(el("span", null, "阶段：" + ch.stage + " · 约 " + ch.minutes + " 分钟 · " + (ch.summary || "")));
     const back = el("button", "back", "← 课程地图");
     back.type = "button";
-    back.onclick = () => openModal("课程地图 · 五卷 20 章", renderMap);
+    back.onclick = () => openModal("map");
     $("chapterMeta").appendChild(back);
   }
 
@@ -511,17 +725,15 @@
       state.doneChapters = state.doneChapters.filter((x) => x !== cid);
       state.positions[cid] = { node: ch.start, idx: 0, afterReply: null };
     }
-    const p = state.positions[cid] || { node: ch.start, idx: 0, afterReply: null };
-    showScreen("play");
-    renderChapterHead();
-    enterNode(p.node || ch.start, p.idx || 0, p.afterReply || null);
+    renderPlay(cid);
     save();
+    setRoute("play", cid, null, "push");
   }
 
   function enterNode(id, resumeIdx, resumeAfterReply){
     const ch = currentChapter();
     const node = ch.nodes[id];
-    if (!node) { showEnd(); return; }
+    if (!node) { showEnd(false); return; }
     state.node = id;
     let all = (node.lines || []).slice();
     const key = nodeKey(id);
@@ -720,12 +932,12 @@
     finish.onclick = () => {
       if (!state.doneChapters.includes(state.current)) state.doneChapters.push(state.current);
       save();
-      showEnd();
+      showEnd(true);
     };
     actionsEl.appendChild(finish);
   }
 
-  function showEnd(){
+  function showEnd(push){
     const ch = currentChapter();
     if (!ch) return;
     const ending = ch.endings.find((e) => e.ifFlag && state.flags[e.ifFlag]) || ch.endings[ch.endings.length - 1];
@@ -767,21 +979,58 @@
     } else {
       nextBtn.hidden = false;
       nextBtn.textContent = "回到课程地图";
-      nextBtn.onclick = () => openModal("课程地图 · 五卷 20 章", renderMap);
+      nextBtn.onclick = () => openModal("map");
     }
     showScreen("end");
+    if (push) setRoute("end", state.current, null, "push");
   }
 
   /* ============ 弹窗 ============ */
-  function openModal(title, renderFn){
-    modalTitle.textContent = title;
+  const MODALS = {
+    map: { title: "课程地图 · 五卷 20 章", render: function(b){ renderMap(b); } },
+    book: { title: "知识本", render: function(b){ renderBook(b); } },
+    saves: { title: "存档与备份", render: function(b){ renderSaves(b); } },
+    settings: { title: "设置", render: function(b){ renderSettings(b); } },
+    about: { title: "关于本课", render: function(b){ aboutBlock(b, "about"); } },
+    privacy: { title: "隐私", render: function(b){ aboutBlock(b, "privacy"); } },
+    disclaimer: { title: "免责声明", render: function(b){ aboutBlock(b, "disclaimer"); } },
+    menu: { title: "菜单", render: function(b){ renderMenu(b); } }
+  };
+  function showModalContent(kind){
+    const m = MODALS[kind];
+    if (!m) return;
+    modalTitle.textContent = m.title;
     modalBody.innerHTML = "";
-    renderFn(modalBody);
-    modal.hidden = false;
+    m.render(modalBody);
     modal.querySelector(".modal-card").scrollTop = 0;
   }
-  function closeModal(){ modal.hidden = true; }
-  $("modalClose").onclick = closeModal;
+  function openModal(kind, opts){
+    const m = MODALS[kind];
+    if (!m) return;
+    const wasOpen = !modal.hidden;
+    currentModalKind = kind;
+    showModalContent(kind);
+    modal.hidden = false;
+    lockScroll(true);
+    if (!opts || !opts.fromRoute) {
+      setRoute(currentScreen, state.current || null, kind, wasOpen ? "replace" : "push");
+    }
+    updateNavButtons();
+  }
+  function hideModalDirect(){
+    modal.hidden = true;
+    lockScroll(false);
+    currentModalKind = null;
+  }
+  function closeModal(opts){
+    if (modal.hidden) return;
+    if (opts && opts.fromRoute) { hideModalDirect(); return; }
+    const st = history.state;
+    if (st && st.app === "juelu" && st.modal) { history.back(); }
+    else { hideModalDirect(); updateNavButtons(); }
+  }
+  $("modalClose").onclick = () => closeModal();
+  $("btnModalBack").onclick = () => closeModal();
   modal.onclick = (e) => { if (e.target === modal) closeModal(); };
 
   function renderMap(body){
@@ -798,7 +1047,7 @@
       row.appendChild(el("span", "ctitle", ch.title));
       const status = state.current === id ? "在读" : (done ? "✓ 已读" : "未读");
       row.appendChild(el("span", "tag", status + " · " + ch.minutes + " 分钟"));
-      row.onclick = () => { closeModal(); startChapter(id, done); };
+      row.onclick = () => { hideModalDirect(); startChapter(id, done); };
       body.appendChild(row);
     });
   }
@@ -993,8 +1242,8 @@
         bLoad.onclick = () => {
           state = Object.assign(defaultState(), clone(slot.state));
           save(); updateHud();
-          closeModal();
-          if (state.doneChapters.includes(state.current)) { showEnd(); } else { startChapter(state.current, false); }
+          hideModalDirect();
+          if (state.doneChapters.includes(state.current)) { showEnd(true); } else { startChapter(state.current, false); }
           toast("已读取槽位 " + n);
         };
         acts.appendChild(bLoad);
@@ -1045,8 +1294,8 @@
         const s = decodeState(taIn.value);
         if (!s || !s.current) throw new Error("bad");
         state = Object.assign(defaultState(), s);
-        save(); updateHud(); refreshTitle(); closeModal();
-        if (state.doneChapters.includes(state.current)) showEnd(); else startChapter(state.current, false);
+        save(); updateHud(); refreshTitle(); hideModalDirect();
+        if (state.doneChapters.includes(state.current)) showEnd(true); else startChapter(state.current, false);
         toast("导入成功");
       } catch(e) { toast("备份码无效"); }
     };
@@ -1061,8 +1310,8 @@
           const s = JSON.parse(r.result);
           if (!s || !s.current) throw new Error("bad");
           state = Object.assign(defaultState(), s);
-          save(); updateHud(); refreshTitle(); closeModal();
-          if (state.doneChapters.includes(state.current)) showEnd(); else startChapter(state.current, false);
+          save(); updateHud(); refreshTitle(); hideModalDirect();
+          if (state.doneChapters.includes(state.current)) showEnd(true); else startChapter(state.current, false);
           toast("导入成功");
         } catch(e) { toast("文件无效"); }
       };
@@ -1123,7 +1372,7 @@
       if (confirm("清空全部进度，从头开始？")) {
         clearSave();
         state = defaultState();
-        updateHud(); refreshTitle(); closeModal(); showScreen("title");
+        updateHud(); refreshTitle(); hideModalDirect(); goTitle("replace");
         toast("已清空进度");
       }
     };
@@ -1162,21 +1411,29 @@
   function renderMenu(body){
     const list = el("div", "menu-list");
     const items = [
-      ["课程地图", () => openModal("课程地图 · 五卷 20 章", renderMap)],
-      ["知识本", () => openModal("知识本", renderBook)],
-      ["存档与备份", () => openModal("存档与备份", renderSaves)],
-      ["设置", () => openModal("设置", renderSettings)],
-      ["关于本课", () => openModal("关于本课", (b) => aboutBlock(b, "about"))],
-      ["隐私", () => openModal("隐私", (b) => aboutBlock(b, "privacy"))],
-      ["免责声明", () => openModal("免责声明", (b) => aboutBlock(b, "disclaimer"))],
-      ["回到首页", () => { closeModal(); refreshTitle(); showScreen("title"); }]
+      ["课程地图", () => openModal("map")],
+      ["知识本", () => openModal("book")],
+      ["存档与备份", () => openModal("saves")],
+      ["设置", () => openModal("settings")],
+      ["关于本课", () => openModal("about")],
+      ["隐私", () => openModal("privacy")],
+      ["免责声明", () => openModal("disclaimer")],
+      ["回到首页", () => goTitle("replace")]
     ];
     items.forEach(([label, fn]) => {
       const b = el("button", null, label); b.type = "button";
-      b.onclick = () => { closeModal(); fn(); };
+      b.onclick = fn;
       list.appendChild(b);
     });
     body.appendChild(list);
+  }
+
+  function goTitle(mode){
+    hideModalDirect();
+    showScreen("title");
+    refreshTitle();
+    setRoute("title", null, null, mode || "push");
+    updateNavButtons();
   }
 
   /* ============ 标题与续读 ============ */
@@ -1197,55 +1454,132 @@
     if (!s || !s.current || !CHAPTERS[s.current]) { startChapter(ORDER[0], false); return; }
     state = Object.assign(defaultState(), s);
     updateHud();
-    if (state.doneChapters.includes(state.current)) { showEnd(); return; }
+    if (state.doneChapters.includes(state.current)) { showEnd(true); return; }
     startChapter(state.current, false);
   }
 
   /* ============ 事件 ============ */
   $("btnStart").onclick = () => startChapter(ORDER[0], false);
   $("btnContinue").onclick = resumeLast;
-  $("btnTitleMap").onclick = () => openModal("课程地图 · 五卷 20 章", renderMap);
-  $("btnTitleSaves").onclick = () => openModal("存档与备份", renderSaves);
-  $("btnTitleBook").onclick = () => openModal("知识本", renderBook);
-  $("btnTitleSettings").onclick = () => openModal("设置", renderSettings);
-  $("btnMap").onclick = () => openModal("课程地图 · 五卷 20 章", renderMap);
-  $("btnBook").onclick = () => openModal("知识本", renderBook);
-  $("btnSaves").onclick = () => openModal("存档与备份", renderSaves);
-  $("btnSettings").onclick = () => openModal("设置", renderSettings);
-  $("btnMenu").onclick = () => openModal("菜单", renderMenu);
-  $("btnEndBook").onclick = () => openModal("知识本", renderBook);
-  $("btnEndMap").onclick = () => openModal("课程地图 · 五卷 20 章", renderMap);
+  $("btnTitleMap").onclick = () => openModal("map");
+  $("btnTitleSaves").onclick = () => openModal("saves");
+  $("btnTitleBook").onclick = () => openModal("book");
+  $("btnTitleSettings").onclick = () => openModal("settings");
+  $("btnMap").onclick = () => openModal("map");
+  $("btnBook").onclick = () => openModal("book");
+  $("btnSaves").onclick = () => openModal("saves");
+  $("btnSettings").onclick = () => openModal("settings");
+  $("btnMenu").onclick = () => openModal("menu");
+  $("btnEndBook").onclick = () => openModal("book");
+  $("btnEndMap").onclick = () => openModal("map");
   $("btnEndRestart").onclick = () => { startChapter(state.current, true); };
-  $("brandHome").onclick = () => { refreshTitle(); showScreen("title"); };
-  $("linkAbout").onclick = (e) => { e.preventDefault(); openModal("关于本课", (b) => aboutBlock(b, "about")); };
-  $("linkPrivacy").onclick = (e) => { e.preventDefault(); openModal("隐私", (b) => aboutBlock(b, "privacy")); };
-  $("linkDisclaimer").onclick = (e) => { e.preventDefault(); openModal("免责声明", (b) => aboutBlock(b, "disclaimer")); };
+  $("brandHome").onclick = () => goTitle("push");
+  $("linkAbout").onclick = (e) => { e.preventDefault(); openModal("about"); };
+  $("linkPrivacy").onclick = (e) => { e.preventDefault(); openModal("privacy"); };
+  $("linkDisclaimer").onclick = (e) => { e.preventDefault(); openModal("disclaimer"); };
+  $("btnBack").onclick = () => goBack();
+  $("btnFwd").onclick = () => goForward();
 
-  // 点正文推进
+  // 点正文推进（滑动后吞掉那一次 click）
   stageCard.addEventListener("click", (e) => {
+    if (Date.now() < suppressClickUntil) return;
     if (e.target.closest("button,textarea,select,input,a")) return;
     const btns = actionsEl.querySelectorAll("button.btn");
     if (btns.length === 1) btns[0].click();
   });
 
+  // 滑动手势后吞掉紧随的 click
+  document.addEventListener("click", (e) => {
+    if (Date.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  // 左右滑动手势：右滑后退、左滑前进；避开左右各 24px 系统边缘
+  (function initSwipe(){
+    const EDGE = 24, LOCK = 12, DIST = 64, FAST_DIST = 32, FAST_MS = 500, FAST_V = 0.5;
+    let g = null;
+    function interactive(t){
+      return !!(t && t.closest && t.closest('button,a,input,textarea,select,summary,[contenteditable],[role="button"],.no-swipe'));
+    }
+    function onDown(e){
+      if (e.pointerType === "mouse") return;
+      if (!modal.hidden) return;
+      if (!e.isPrimary) return;
+      if (!e.target.closest || !e.target.closest("main")) return;
+      if (e.clientX < EDGE || e.clientX > window.innerWidth - EDGE) return;
+      if (interactive(e.target)) return;
+      if (window.getSelection && String(window.getSelection()).length) return;
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), lock: null };
+    }
+    function onMove(e){
+      if (!g || e.pointerId !== g.id) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.lock) {
+        if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
+        g.lock = (Math.abs(dx) > 1.25 * Math.abs(dy)) ? "h" : "v";
+      }
+      if (g.lock === "h") suppressClickUntil = Date.now() + 600;
+    }
+    function finish(e, cancelled){
+      if (!g || e.pointerId !== g.id) return;
+      const gg = g; g = null;
+      if (cancelled || gg.lock !== "h") return;
+      const dx = e.clientX - gg.x, dy = e.clientY - gg.y;
+      const dt = Math.max(1, performance.now() - gg.t);
+      const absDx = Math.abs(dx), absDy = Math.abs(dy);
+      const enough = absDx >= DIST || (absDx >= FAST_DIST && dt <= FAST_MS && absDx / dt >= FAST_V);
+      const horizontal = absDx >= 1.5 * absDy;
+      if (enough && horizontal) {
+        suppressClickUntil = Date.now() + 600;
+        if (dx > 0) goBack(); else goForward();
+      }
+    }
+    document.addEventListener("pointerdown", onDown, { passive: true });
+    document.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerup", (e) => finish(e, false), { passive: true });
+    document.addEventListener("pointercancel", (e) => finish(e, true), { passive: true });
+  })();
+
   document.addEventListener("keydown", (e) => {
-    if (modal.hidden === false) { if (e.key === "Escape") closeModal(); return; }
+    if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); goBack(); return; }
+    if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); goForward(); return; }
+    if (modal.hidden === false) {
+      if (e.key === "Escape") closeModal();
+      return;
+    }
     if (playScreen.hidden) return;
     if (e.key === " " || e.key === "Enter") {
-      const tag = document.activeElement && document.activeElement.tagName;
-      if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
+      const ae = document.activeElement;
+      const tag = ae && ae.tagName;
+      if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || tag === "BUTTON" || tag === "A" || (ae && ae.isContentEditable)) return;
       const btn = actionsEl.querySelector("button.btn");
       if (btn) { e.preventDefault(); btn.click(); }
     }
   });
 
   /* ============ 初始化 ============ */
+  function initNav(){
+    let st = null;
+    try { st = history.state; } catch(e){}
+    if (isValidNavState(st)) {
+      nav.index = st.index || 0;
+      nav.max = Math.max(st.max || 0, st.index || 0);
+      applyRoute(st);
+    } else {
+      nav.index = 0; nav.max = 0;
+      const root = { app: "juelu", version: 1, index: 0, max: 0, screen: "title", chapterId: null, modal: null };
+      try { history.replaceState(root, ""); } catch(e){}
+      applyRoute(root);
+    }
+  }
+
   loadSettings();
   const saved = loadSave();
   if (saved) state = Object.assign(defaultState(), saved);
   updateHud();
-  refreshTitle();
-  showScreen("title");
+  initNav();
 })();
 </script>
 </body>
