@@ -89,7 +89,7 @@
   .line.dialogue{display:flex;gap:10px;align-items:flex-start}
   .avatar{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff8ec;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:15px;margin-top:3px}
   .speaker{font-size:11px;color:var(--accent);letter-spacing:.12em;display:block;margin-bottom:2px;font-family:var(--sans)}
-  .quote{background:var(--quote);border-left:3px solid var(--accent2);border-radius:0 10px 10px 0;padding:16px 20px;font-family:var(--serif);font-size:var(--read-size);line-height:2;white-space:pre-line}
+  .quote{background:transparent;border-left:2px solid var(--accent2);border-radius:0;padding:6px 0 6px 1.1em;margin:0 0.3em;font-family:var(--serif);font-size:var(--read-size);line-height:2;white-space:pre-line}
   .quote .src{display:block;margin-top:10px;font-size:12px;color:var(--muted);font-family:var(--sans);letter-spacing:.04em}
   .term{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:#f0e6cf;border:1px dashed var(--accent2);border-radius:999px;padding:6px 14px;font-size:13px;color:#6b5330;font-family:var(--sans)}
   .term b{font-family:var(--serif);font-size:15px;color:var(--accent)}
@@ -230,6 +230,8 @@
   .head-lotus{width:26px;height:16px;color:var(--accent2);opacity:.75;align-self:center;flex:0 0 auto}
   .end-scene{max-width:720px;margin:18px auto 0;opacity:.75}
   #lines,#actions{position:relative;z-index:1}
+  .stage-card::before,.stage-card::after{content:"";position:absolute;top:16px;bottom:16px;width:1px;background:linear-gradient(180deg,transparent,rgba(195,154,85,.38),transparent);pointer-events:none}
+  .stage-card::before{left:10px}.stage-card::after{right:10px}
   .zen-lotus{position:absolute;top:16px;right:18px;width:64px;height:38px;color:var(--accent2);opacity:.36;pointer-events:none}
   .end-card{position:relative}
   .brand-mark{color:var(--accent2);opacity:.8}
@@ -521,7 +523,7 @@
     };
   }
   let state = defaultState();
-  let settings = { fontSize: "m", reduceMotion: false, name: "" };
+  let settings = { fontSize: "m", reduceMotion: false, name: "", sound: false };
   let ui = { allLines: [], idx: 0, afterReply: null, nodeId: null };
 
   function clone(x){ return JSON.parse(JSON.stringify(x)); }
@@ -538,12 +540,42 @@
     try {
       const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
       if (s) settings = Object.assign(settings, s);
+      else if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) settings.reduceMotion = true;
     } catch(e){}
     applySettings();
   }
   function saveSettings(){
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e){}
   }
+  let audioCtx = null;
+  function ensureAudio(){
+    if (!settings.sound) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch(e){ return null; }
+  }
+  function playTick(){
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(180, t + 0.09);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.13);
+  }
+  function playChime(){
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime, base = 1100;
+    [1, 2.76, 5.4].forEach((m, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = base * m;
+      const amp = 0.03 / (i + 1);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 1.15);
+    });
+  }
+
   function applySettings(){
     document.body.classList.remove("fs-s","fs-m","fs-l");
     document.body.classList.add("fs-" + (settings.fontSize || "m"));
@@ -864,6 +896,7 @@
         }
       }
       linesEl.appendChild(renderLineObj(obj));
+      playTick();
       state.positions[state.current] = { node: state.node, idx: ui.idx, afterReply: ui.afterReply || null };
       updateReadBar();
       save();
@@ -1005,6 +1038,7 @@
     finish.style.marginTop = "14px";
     finish.onclick = () => {
       if (!state.doneChapters.includes(state.current)) state.doneChapters.push(state.current);
+      playChime();
       save();
       showEnd(true);
     };
@@ -1167,6 +1201,28 @@
       inp.oninput = () => { query = inp.value; drawCardsOnly(); };
       tools.appendChild(sel); tools.appendChild(inp);
       pane.appendChild(tools);
+
+      // 今日一句：随机看一张，不评分、不排队
+      if (state.cards.length) {
+        const review = el("div", "card-item");
+        review.style.borderStyle = "dashed";
+        const pick = () => {
+          const id = state.cards[Math.floor(Math.random() * state.cards.length)];
+          const k = KNOWLEDGE[id];
+          review.innerHTML = "";
+          review.appendChild(el("span", "badge", "今日一句 · 随机"));
+          review.appendChild(el("h4", null, k ? k.title : id));
+          if (k && k.text) review.appendChild(el("p", null, k.text));
+          if (k && k.remember) review.appendChild(el("p", null, "记住：" + k.remember));
+          const again = el("button", null, "换一张");
+          again.type = "button";
+          again.style.cssText = "margin-top:10px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:12px;min-height:38px";
+          again.onclick = pick;
+          review.appendChild(again);
+        };
+        pick();
+        pane.appendChild(review);
+      }
 
       pane.appendChild(el("div", "vol-title", "已收集 · " + state.cards.length + " / " + Object.keys(KNOWLEDGE).length + " 张"));
       const list = el("div", "nb-card-list");
@@ -1430,6 +1486,28 @@
     seg2.appendChild(on); seg2.appendChild(off);
     f2.appendChild(seg2);
     body.appendChild(f2);
+
+    const f2b = el("div", "field");
+    f2b.appendChild(el("label", null, "音声（木鱼 / 引磬，默认关）"));
+    const seg3 = el("div", "seg");
+    const sOn = el("button", settings.sound ? "on" : "", "开");
+    sOn.type = "button"; sOn.setAttribute("aria-pressed", String(!!settings.sound));
+    sOn.onclick = () => { settings.sound = true; saveSettings(); applySettings(); ensureAudio(); playTick(); renderSettingsBody(); };
+    const sOff = el("button", !settings.sound ? "on" : "", "关");
+    sOff.type = "button"; sOff.setAttribute("aria-pressed", String(!settings.sound));
+    sOff.onclick = () => { settings.sound = false; saveSettings(); applySettings(); renderSettingsBody(); };
+    seg3.appendChild(sOn); seg3.appendChild(sOff);
+    f2b.appendChild(seg3);
+    body.appendChild(f2b);
+
+    const f2c = el("div", "field");
+    f2c.appendChild(el("label", null, "安静模式"));
+    const quiet = el("button", null, "一键关闭音声与动效");
+    quiet.type = "button";
+    quiet.style.cssText = "border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-size:13px;min-height:44px";
+    quiet.onclick = () => { settings.sound = false; settings.reduceMotion = true; saveSettings(); applySettings(); renderSettingsBody(); };
+    f2c.appendChild(quiet);
+    body.appendChild(f2c);
 
     const f3 = el("div", "field");
     f3.appendChild(el("label", null, "称呼（可选，只存在本机）"));

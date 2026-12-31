@@ -5,7 +5,7 @@ import json, glob, os, sys, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = sorted(glob.glob(os.path.join(ROOT, "content", "v*", "*.json")))
-EXPECTED_IDS = [f"v{v}c{c}" for v in range(1, 6) for c in range(1, 5)]
+EXPECTED_IDS = ([f"v1c{c}" for c in range(1,8)] + [f"v2c{c}" for c in range(1,5)] + [f"v3c{c}" for c in range(1,5)] + [f"v4c{c}" for c in range(1,6)] + [f"v5c{c}" for c in range(1,6)])
 
 errors = []
 warnings = []
@@ -25,8 +25,8 @@ def count_lines(d):
                 n += len(o.get("reply", []))
     return n
 
-if len(FILES) != 20:
-    err("global", f"expected 20 files, got {len(FILES)}")
+if len(FILES) != len(EXPECTED_IDS):
+    err("global", f"expected {len(EXPECTED_IDS)} files, got {len(FILES)}")
 
 for f in FILES:
     cid = os.path.splitext(os.path.basename(f))[0]
@@ -108,7 +108,7 @@ for f in FILES:
                         err(cid, f"reply know not in cards: {r['know']}")
 
     # cards
-    if not (3 <= len(d.get("cards", [])) <= 6): warn(cid, f"cards={len(d.get('cards',[]))}")
+    if not (2 <= len(d.get("cards", [])) <= 9): warn(cid, f"cards={len(d.get('cards',[]))}")
     for c in d.get("cards", []):
         cidk = c.get("id")
         if not cidk: err(cid, "card missing id"); continue

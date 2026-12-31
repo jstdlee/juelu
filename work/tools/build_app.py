@@ -32,7 +32,7 @@ def load_chapters():
 def main():
     chapters, terms, cards = load_chapters()
     order = sorted(chapters.keys(), key=lambda x: (int(x[1]), int(x[3])))
-    assert len(order) == 20, f"expected 20 chapters, got {len(order)}"
+    assert len(order) == 25, f"expected 25 chapters, got {len(order)}"
     data = {
         "CHAPTERS": chapters,
         "ORDER": order,

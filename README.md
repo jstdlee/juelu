@@ -1,6 +1,6 @@
 # 觉路 · 佛学入门
 
-五卷 20 章的交互式佛学入门课，成人通识，中文。单文件离线 HTML，手机和电脑都能直接打开；进度只存在本机浏览器。
+五卷 25 章的交互式佛学入门课，成人通识，中文。单文件离线 HTML，手机和电脑都能直接打开；进度只存在本机浏览器。
 
 **在线地址**：https://juelu.jstdlee.workers.dev/
 
@@ -11,8 +11,9 @@
 - **卷三 · 义理线 II「空与解脱」**：无我 → 空与色 → 中观/唯识/如来藏 → 涅槃与无为
 - **卷四 · 路径线「路怎么走」**：戒定慧 → 南传四果与十六观智 → 菩萨道十地 → 汉传藏传
 - **卷五 · 宗派地图「谁怎么看」**：有部 vs 经部 → 中观 vs 唯识 → 佛性/一阐提/顿渐 → 八宗四派与近现代
+- **扩充章（2026-12-31）**：v1c5 僧团与律、v1c6 法到汉地：译经三百年、v1c7 印度晚期与消亡、v4c5 日常修法、v5c5 雪域法脉：前弘与后弘
 
-规模：20 章 × 12–15 分钟；94 张知识卡（概念 48 / 对照 21 / 譬喻 20 / 人物 4 / 经典 1）；60 道小测；56 个巴利/梵文术语条；20 个「换个角度看」宗派并置节点。
+规模：25 章 × 12–15 分钟；134 张知识卡（概念 64 / 对照 38 / 譬喻 20 / 人物 11 / 经典 1）；75 道小测；75 个巴利/梵文术语条；25 个「换个角度看」宗派并置节点。
 
 ## 特点
 
@@ -30,7 +31,7 @@ outputs/juelu.html          成品（单文件离线应用）
 outputs/README.md           成品说明
 outputs/buddhism-series-design.md   设计文档
 outputs/sample-chapter.md   样例章节文字脚本
-work/content/               20 章内容源 JSON + SCHEMA.md
+work/content/               25 章内容源 JSON + SCHEMA.md
 work/tools/                 validate_content.py + build_app.py
 work/app/template.html      应用模板（构建时注入内容）
 work/swarm-*.md             五路调研笔记（历史/概念/路径/譬喻/架构）
@@ -46,7 +47,7 @@ index.html                  本地预览入口（跳转到 outputs/juelu.html）
 ## 重新构建
 
 ```bash
-python3 work/tools/validate_content.py   # 校验 20 章内容
+python3 work/tools/validate_content.py   # 校验 25 章内容
 python3 work/tools/build_app.py          # 生成 outputs/juelu.html
 ```
 

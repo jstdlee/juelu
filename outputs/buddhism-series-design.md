@@ -3,6 +3,7 @@
 - 日期：2026-12-30
 - 参考项目：`jstdlee/sim4primary`（本地副本 `work/sim4primary`）
 - 调研底稿：`work/swarm-01-history-schools.md`、`swarm-02-core-concepts.md`、`swarm-03-paths-practice.md`、`swarm-04-metaphors-pedagogy.md`、`swarm-05-sim4primary-architecture.md`
+- 2026-12-31 扩充：新增 v1c5 僧团与律、v1c6 法到汉地、v1c7 印度晚期与消亡、v4c5 日常修法、v5c5 雪域法脉，共 25 章 / 134 卡 / 75 题；查漏与设计调研见 `gap-analysis-2026-12-31.md`、`design-inspiration-2026-12-31.md`。
 - 状态：**成品已完成**。20 章内容与单文件应用在 `outputs/juelu.html`（94 张卡、60 道题、56 个术语）；内容源在 `work/content/v1..v5/`，校验器 `work/tools/validate_content.py`，构建脚本 `work/tools/build_app.py`。样例章节见 `outputs/sample-chapter.md`。
 
 ---
