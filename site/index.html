@@ -28,6 +28,7 @@
   body.modal-open{position:fixed;left:0;right:0;width:100%;overflow:hidden;}
   body.fs-s{--read-size:15px} body.fs-m{--read-size:17px} body.fs-l{--read-size:20px}
   body.reduce-motion *{animation:none!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){.tap-hint{animation:none;opacity:.8}}
   button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   main{touch-action:pan-y pinch-zoom;}
   #app{max-width:980px;margin:0 auto;padding:0 max(16px, var(--safe-r)) 60px max(16px, var(--safe-l));position:relative;z-index:1}
@@ -98,6 +99,8 @@
   .opt{text-align:left;background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:13px 16px;font-size:15px;line-height:1.7;transition:.15s;font-family:var(--serif);min-height:46px}
   .opt:hover{border-color:var(--accent2);background:#fff8ea;transform:translateX(2px)}
   .continue-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .tap-hint{font-size:12px;color:var(--muted);text-align:right;letter-spacing:.08em;padding:2px 2px 0;animation:tap-pulse 1.8s ease-in-out infinite}
+  @keyframes tap-pulse{0%,100%{opacity:.45}50%{opacity:.95}}
   .continue-hint{font-size:12px;color:var(--muted)}
 
   .persp{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fffdf6;margin:4px 0}
@@ -205,7 +208,7 @@
   .menu-list button{border:1px solid var(--line);background:#fffdf7;border-radius:11px;padding:14px 16px;font-size:15px;text-align:left;min-height:50px}
 
   /* ============ 东方禅意装饰层 ============ */
-  .bg-decor{position:fixed;inset:0;z-index:0;pointer-events:none;user-select:none;overflow:hidden;color:var(--accent2);mix-blend-mode:multiply}
+  .bg-decor{position:fixed;inset:0;z-index:0;pointer-events:none;user-select:none;overflow:hidden;color:var(--accent2)}
   .bg-decor svg{display:block;pointer-events:none}
   .bg-mountains{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;max-height:200px}
   .corner-pine{position:absolute;top:calc(96px + var(--safe-t));right:max(8px, var(--safe-r));width:150px;height:150px;color:var(--accent);opacity:.34}
@@ -278,78 +281,47 @@
 </style>
 </head>
 <body class="fs-m">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="z-mountain" viewBox="0 0 900 180">
-    <path fill="currentColor" fill-opacity=".10" d="M0 180V96C80 62 160 70 240 92C330 116 420 96 500 64C560 41 640 52 700 78C780 112 860 104 900 84V180Z"/>
-    <path fill="currentColor" fill-opacity=".16" d="M0 180V138C90 108 190 122 280 140C380 160 470 138 560 116C660 92 780 112 900 148V180Z"/>
-  </symbol>
-  <symbol id="z-pine" viewBox="0 0 140 140">
-    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <path d="M8 132C46 112 76 84 132 40"/>
-      <path d="M56 96C70 96 80 92 92 84"/>
-      <path d="M92 68C104 66 112 60 120 52"/>
-      <path d="M36 110l-12-8M40 108l-4-15M44 106l10-13"/>
-      <path d="M60 94l-8-14M64 92l2-16M68 90l12-10"/>
-      <path d="M96 66l-6-14M100 64l4-15M104 62l14-8"/>
-      <path d="M120 48l-2-14M124 46l8-12"/>
-      <path d="M16 124l-14-6M20 122l-10-12M24 120l4-16"/>
-    </g>
-  </symbol>
-  <symbol id="z-eave" viewBox="0 0 160 90">
-    <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M14 44C30 28 50 18 80 16C110 18 130 28 146 44"/>
-      <path d="M14 44C8 42 4 38 2 32C10 34 14 36 16 40"/>
-      <path d="M146 44C152 42 156 38 158 32C150 34 146 36 144 40"/>
-      <path d="M34 40C48 30 62 25 80 24C98 25 112 30 126 40"/>
-      <path d="M66 24V14C74 10 86 10 94 14V24"/>
-      <path d="M60 52h40M70 52v10M90 52v10"/>
-    </g>
-  </symbol>
-  <symbol id="z-lotus" viewBox="0 0 100 60">
-    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M50 6C56 18 58 30 54 44C50 48 50 48 46 44C42 30 44 18 50 6Z"/>
-      <path d="M28 14C34 26 40 34 48 42"/>
-      <path d="M72 14C66 26 60 34 52 42"/>
-      <path d="M12 26C22 32 32 38 44 42"/>
-      <path d="M88 26C78 32 68 38 56 42"/>
-      <path d="M8 46C24 40 40 44 50 48C60 44 76 40 92 46"/>
-      <path d="M50 48v8"/>
-    </g>
-  </symbol>
-  <symbol id="z-pagoda" viewBox="0 0 120 160">
-    <g fill="currentColor" fill-opacity=".55">
-      <path d="M60 4l4 18H56z"/>
-      <path d="M38 28h44l-6 14H44z"/>
-      <path d="M30 44h60l-8 18H38z"/>
-      <path d="M22 64h76l-10 22H32z"/>
-      <rect x="38" y="86" width="44" height="10"/>
-      <rect x="48" y="96" width="8" height="30"/>
-      <rect x="64" y="96" width="8" height="30"/>
-    </g>
-  </symbol>
-  <symbol id="z-smoke" viewBox="0 0 60 130">
-    <g fill="none" stroke="currentColor" stroke-linecap="round">
-      <path stroke-width="2" fill-opacity=".45" fill="currentColor" d="M22 112h16l3 10H19Z M18 96c0-6 6-10 12-10s12 4 12 10c0 8-5 16-12 16s-12-8-12-16Z"/>
-      <path stroke-width="1.6" opacity=".45" d="M31 84C27 70 37 62 33 48C29 34 41 28 37 14C34 4 43 -2 41 -10"/>
-      <path stroke-width="1.2" opacity=".25" d="M27 84C32 72 21 64 26 50C31 36 19 30 24 16C27 6 18 0 20 -8"/>
-    </g>
-  </symbol>
-</svg>
 <div class="bg-decor" aria-hidden="true">
-  <svg class="bg-mountains" viewBox="0 0 900 180" preserveAspectRatio="xMidYMax slice"><use href="#z-mountain"/></svg>
-  <svg class="corner-pine" viewBox="0 0 140 140"><use href="#z-pine"/></svg>
-  <svg class="corner-eave" viewBox="0 0 160 90"><use href="#z-eave"/></svg>
-  <svg class="corner-lotus" viewBox="0 0 100 60"><use href="#z-lotus"/></svg>
-  <svg class="smoke" viewBox="0 0 60 130"><use href="#z-smoke"/></svg>
-  <svg class="corner-pagoda" viewBox="0 0 120 160"><use href="#z-pagoda"/></svg>
+  <svg class="bg-mountains" viewBox="0 0 900 180" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <path fill="currentColor" fill-opacity=".12" d="M0 180V96C80 62 160 70 240 92C330 116 420 96 500 64C560 41 640 52 700 78C780 112 860 104 900 84V180Z"/>
+    <path fill="currentColor" fill-opacity=".2" d="M0 180V138C90 108 190 122 280 140C380 160 470 138 560 116C660 92 780 112 900 148V180Z"/>
+  </svg>
+  <svg class="corner-pine" viewBox="0 0 140 140" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<path d="M8 132C46 112 76 84 132 40"/><path d="M56 96C70 96 80 92 92 84"/><path d="M92 68C104 66 112 60 120 52"/>
+<path d="M36 110l-12-8M40 108l-4-15M44 106l10-13"/><path d="M60 94l-8-14M64 92l2-16M68 90l12-10"/>
+<path d="M96 66l-6-14M100 64l4-15M104 62l14-8"/><path d="M120 48l-2-14M124 46l8-12"/><path d="M16 124l-14-6M20 122l-10-12M24 120l4-16"/>
+</g></svg>
+  <svg class="corner-eave" viewBox="0 0 160 90" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14 44C30 28 50 18 80 16C110 18 130 28 146 44"/><path d="M14 44C8 42 4 38 2 32C10 34 14 36 16 40"/>
+<path d="M146 44C152 42 156 38 158 32C150 34 146 36 144 40"/><path d="M34 40C48 30 62 25 80 24C98 25 112 30 126 40"/>
+<path d="M66 24V14C74 10 86 10 94 14V24"/><path d="M60 52h40M70 52v10M90 52v10"/>
+</g></svg>
+  <svg class="corner-lotus" viewBox="0 0 100 60" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 6C56 18 58 30 54 44C50 48 50 48 46 44C42 30 44 18 50 6Z"/><path d="M28 14C34 26 40 34 48 42"/>
+<path d="M72 14C66 26 60 34 52 42"/><path d="M12 26C22 32 32 38 44 42"/><path d="M88 26C78 32 68 38 56 42"/>
+<path d="M8 46C24 40 40 44 50 48C60 44 76 40 92 46"/><path d="M50 48v8"/>
+</g></svg>
+  <svg class="smoke" viewBox="0 0 60 130" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round">
+<path stroke-width="2" fill-opacity=".45" fill="currentColor" d="M22 112h16l3 10H19Z M18 96c0-6 6-10 12-10s12 4 12 10c0 8-5 16-12 16s-12-8-12-16Z"/>
+<path stroke-width="1.6" opacity=".45" d="M31 84C27 70 37 62 33 48C29 34 41 28 37 14C34 4 43 -2 41 -10"/>
+<path stroke-width="1.2" opacity=".25" d="M27 84C32 72 21 64 26 50C31 36 19 30 24 16C27 6 18 0 20 -8"/>
+</g></svg>
+  <svg class="corner-pagoda" viewBox="0 0 120 160" focusable="false"><g fill="currentColor" fill-opacity=".55">
+<path d="M60 4l4 18H56z"/><path d="M38 28h44l-6 14H44z"/><path d="M30 44h60l-8 18H38z"/>
+<path d="M22 64h76l-10 22H32z"/><rect x="38" y="86" width="44" height="10"/><rect x="48" y="96" width="8" height="30"/><rect x="64" y="96" width="8" height="30"/>
+</g></svg>
 </div>
 <div id="app">
   <header id="topbar">
     <div class="nav-group">
-      <button id="btnBack" class="nav-btn" type="button" aria-label="后退" title="后退" disabled>‹</button>
-      <button id="btnFwd" class="nav-btn" type="button" aria-label="前进" title="前进" disabled>›</button>
+      <button id="btnBack" class="nav-btn" type="button" aria-label="上一章" title="上一章" disabled>‹</button>
+      <button id="btnFwd" class="nav-btn" type="button" aria-label="下一章" title="下一章" disabled>›</button>
     </div>
-    <div class="brand" id="brandHome"><svg class="brand-mark" viewBox="0 0 100 60" aria-hidden="true" focusable="false"><use href="#z-lotus"/></svg>觉路<span>佛学入门</span></div>
+    <div class="brand" id="brandHome"><svg class="brand-mark" viewBox="0 0 100 60" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 6C56 18 58 30 54 44C50 48 50 48 46 44C42 30 44 18 50 6Z"/><path d="M28 14C34 26 40 34 48 42"/>
+<path d="M72 14C66 26 60 34 52 42"/><path d="M12 26C22 32 32 38 44 42"/><path d="M88 26C78 32 68 38 56 42"/>
+<path d="M8 46C24 40 40 44 50 48C60 44 76 40 92 46"/><path d="M50 48v8"/>
+</g></svg>觉路<span>佛学入门</span></div>
     <div class="hud">
       <div class="axis" title="闻：读到的"><span>闻</span><div class="bar"><i id="barSuta"></i></div><b id="numSuta">0</b></div>
       <div class="axis" title="思：想过的"><span>思</span><div class="bar"><i id="barCinta"></i></div><b id="numCinta">0</b></div>
@@ -401,26 +373,57 @@
         <svg viewBox="0 0 900 240" preserveAspectRatio="xMidYMax meet" focusable="false">
           <path fill="currentColor" fill-opacity=".16" d="M0 240V150C90 110 200 124 300 150C410 178 500 140 600 108C690 80 800 104 900 146V240Z"/>
           <path fill="currentColor" fill-opacity=".26" d="M0 240V196C110 170 230 190 340 206C460 224 560 196 680 176C780 160 850 176 900 196V240Z"/>
-          <use href="#z-pagoda" x="560" y="34" width="130" height="174" style="color:var(--accent);opacity:.55"/>
-          <use href="#z-pine" x="30" y="52" width="170" height="170" style="color:var(--accent);opacity:.55"/>
-          <use href="#z-pine" x="180" y="104" width="120" height="120" style="color:var(--accent);opacity:.42"/>
-          <use href="#z-eave" x="340" y="112" width="130" height="74" style="color:var(--accent);opacity:.4"/>
-          <use href="#z-lotus" x="470" y="196" width="90" height="54" style="color:var(--accent2);opacity:.65"/>
+          <g transform="translate(560 34) scale(1.083)" style="color:var(--accent);opacity:.55"><g fill="currentColor" fill-opacity=".55">
+<path d="M60 4l4 18H56z"/><path d="M38 28h44l-6 14H44z"/><path d="M30 44h60l-8 18H38z"/>
+<path d="M22 64h76l-10 22H32z"/><rect x="38" y="86" width="44" height="10"/><rect x="48" y="96" width="8" height="30"/><rect x="64" y="96" width="8" height="30"/>
+</g></g>
+          <g transform="translate(30 52) scale(1.214)" style="color:var(--accent);opacity:.55"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<path d="M8 132C46 112 76 84 132 40"/><path d="M56 96C70 96 80 92 92 84"/><path d="M92 68C104 66 112 60 120 52"/>
+<path d="M36 110l-12-8M40 108l-4-15M44 106l10-13"/><path d="M60 94l-8-14M64 92l2-16M68 90l12-10"/>
+<path d="M96 66l-6-14M100 64l4-15M104 62l14-8"/><path d="M120 48l-2-14M124 46l8-12"/><path d="M16 124l-14-6M20 122l-10-12M24 120l4-16"/>
+</g></g>
+          <g transform="translate(180 104) scale(0.857)" style="color:var(--accent);opacity:.42"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<path d="M8 132C46 112 76 84 132 40"/><path d="M56 96C70 96 80 92 92 84"/><path d="M92 68C104 66 112 60 120 52"/>
+<path d="M36 110l-12-8M40 108l-4-15M44 106l10-13"/><path d="M60 94l-8-14M64 92l2-16M68 90l12-10"/>
+<path d="M96 66l-6-14M100 64l4-15M104 62l14-8"/><path d="M120 48l-2-14M124 46l8-12"/><path d="M16 124l-14-6M20 122l-10-12M24 120l4-16"/>
+</g></g>
+          <g transform="translate(340 112) scale(0.8125)" style="color:var(--accent);opacity:.4"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14 44C30 28 50 18 80 16C110 18 130 28 146 44"/><path d="M14 44C8 42 4 38 2 32C10 34 14 36 16 40"/>
+<path d="M146 44C152 42 156 38 158 32C150 34 146 36 144 40"/><path d="M34 40C48 30 62 25 80 24C98 25 112 30 126 40"/>
+<path d="M66 24V14C74 10 86 10 94 14V24"/><path d="M60 52h40M70 52v10M90 52v10"/>
+</g></g>
+          <g transform="translate(470 196) scale(0.9)" style="color:var(--accent2);opacity:.65"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 6C56 18 58 30 54 44C50 48 50 48 46 44C42 30 44 18 50 6Z"/><path d="M28 14C34 26 40 34 48 42"/>
+<path d="M72 14C66 26 60 34 52 42"/><path d="M12 26C22 32 32 38 44 42"/><path d="M88 26C78 32 68 38 56 42"/>
+<path d="M8 46C24 40 40 44 50 48C60 44 76 40 92 46"/><path d="M50 48v8"/>
+</g></g>
         </svg>
       </div>
     </section>
 
     <section id="playScreen" class="screen" hidden>
       <div class="chapter-head">
-        <svg class="head-lotus" viewBox="0 0 100 60" aria-hidden="true" focusable="false"><use href="#z-lotus"/></svg>
+        <svg class="head-lotus" viewBox="0 0 100 60" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 6C56 18 58 30 54 44C50 48 50 48 46 44C42 30 44 18 50 6Z"/><path d="M28 14C34 26 40 34 48 42"/>
+<path d="M72 14C66 26 60 34 52 42"/><path d="M12 26C22 32 32 38 44 42"/><path d="M88 26C78 32 68 38 56 42"/>
+<path d="M8 46C24 40 40 44 50 48C60 44 76 40 92 46"/><path d="M50 48v8"/>
+</g></svg>
         <span class="vol" id="chapterVol"></span>
         <h2 id="chapterTitle"></h2>
       </div>
       <p class="chap-meta" id="chapterMeta"></p>
       <div class="read-bar" id="readBar"><i id="readBarFill"></i></div>
       <div class="stage-card" id="stageCard">
-        <svg class="card-deco card-pine" viewBox="0 0 140 140" aria-hidden="true" focusable="false"><use href="#z-pine"/></svg>
-        <svg class="card-deco card-eave" viewBox="0 0 160 90" aria-hidden="true" focusable="false"><use href="#z-eave"/></svg>
+        <svg class="card-deco card-pine" viewBox="0 0 140 140" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<path d="M8 132C46 112 76 84 132 40"/><path d="M56 96C70 96 80 92 92 84"/><path d="M92 68C104 66 112 60 120 52"/>
+<path d="M36 110l-12-8M40 108l-4-15M44 106l10-13"/><path d="M60 94l-8-14M64 92l2-16M68 90l12-10"/>
+<path d="M96 66l-6-14M100 64l4-15M104 62l14-8"/><path d="M120 48l-2-14M124 46l8-12"/><path d="M16 124l-14-6M20 122l-10-12M24 120l4-16"/>
+</g></svg>
+        <svg class="card-deco card-eave" viewBox="0 0 160 90" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14 44C30 28 50 18 80 16C110 18 130 28 146 44"/><path d="M14 44C8 42 4 38 2 32C10 34 14 36 16 40"/>
+<path d="M146 44C152 42 156 38 158 32C150 34 146 36 144 40"/><path d="M34 40C48 30 62 25 80 24C98 25 112 30 126 40"/>
+<path d="M66 24V14C74 10 86 10 94 14V24"/><path d="M60 52h40M70 52v10M90 52v10"/>
+</g></svg>
         <div id="lines"></div>
         <div id="actions"></div>
       </div>
@@ -429,7 +432,11 @@
 
     <section id="endScreen" class="screen" hidden>
       <div class="end-card">
-        <svg class="zen-lotus" viewBox="0 0 100 60" aria-hidden="true" focusable="false"><use href="#z-lotus"/></svg>
+        <svg class="zen-lotus" viewBox="0 0 100 60" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 6C56 18 58 30 54 44C50 48 50 48 46 44C42 30 44 18 50 6Z"/><path d="M28 14C34 26 40 34 48 42"/>
+<path d="M72 14C66 26 60 34 52 42"/><path d="M12 26C22 32 32 38 44 42"/><path d="M88 26C78 32 68 38 56 42"/>
+<path d="M8 46C24 40 40 44 50 48C60 44 76 40 92 46"/><path d="M50 48v8"/>
+</g></svg>
         <p class="kicker" id="endKicker">章末</p>
         <h2 id="endTitle">带着问题继续</h2>
         <p id="endText"></p>
@@ -452,9 +459,20 @@
         <svg viewBox="0 0 900 240" preserveAspectRatio="xMidYMax meet" focusable="false">
           <path fill="currentColor" fill-opacity=".14" d="M0 240V150C90 110 200 124 300 150C410 178 500 140 600 108C690 80 800 104 900 146V240Z"/>
           <path fill="currentColor" fill-opacity=".22" d="M0 240V196C110 170 230 190 340 206C460 224 560 196 680 176C780 160 850 176 900 196V240Z"/>
-          <use href="#z-pagoda" x="560" y="34" width="130" height="174" style="color:var(--accent);opacity:.45"/>
-          <use href="#z-pine" x="30" y="52" width="170" height="170" style="color:var(--accent);opacity:.45"/>
-          <use href="#z-eave" x="340" y="112" width="130" height="74" style="color:var(--accent);opacity:.35"/>
+          <g transform="translate(560 34) scale(1.083)" style="color:var(--accent);opacity:.45"><g fill="currentColor" fill-opacity=".55">
+<path d="M60 4l4 18H56z"/><path d="M38 28h44l-6 14H44z"/><path d="M30 44h60l-8 18H38z"/>
+<path d="M22 64h76l-10 22H32z"/><rect x="38" y="86" width="44" height="10"/><rect x="48" y="96" width="8" height="30"/><rect x="64" y="96" width="8" height="30"/>
+</g></g>
+          <g transform="translate(30 52) scale(1.214)" style="color:var(--accent);opacity:.45"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<path d="M8 132C46 112 76 84 132 40"/><path d="M56 96C70 96 80 92 92 84"/><path d="M92 68C104 66 112 60 120 52"/>
+<path d="M36 110l-12-8M40 108l-4-15M44 106l10-13"/><path d="M60 94l-8-14M64 92l2-16M68 90l12-10"/>
+<path d="M96 66l-6-14M100 64l4-15M104 62l14-8"/><path d="M120 48l-2-14M124 46l8-12"/><path d="M16 124l-14-6M20 122l-10-12M24 120l4-16"/>
+</g></g>
+          <g transform="translate(340 112) scale(0.8125)" style="color:var(--accent);opacity:.35"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14 44C30 28 50 18 80 16C110 18 130 28 146 44"/><path d="M14 44C8 42 4 38 2 32C10 34 14 36 16 40"/>
+<path d="M146 44C152 42 156 38 158 32C150 34 146 36 144 40"/><path d="M34 40C48 30 62 25 80 24C98 25 112 30 126 40"/>
+<path d="M66 24V14C74 10 86 10 94 14V24"/><path d="M60 52h40M70 52v10M90 52v10"/>
+</g></g>
         </svg>
       </div>
     </section>
@@ -543,6 +561,7 @@
     endScreen.hidden = which !== "end";
     currentScreen = which;
     window.scrollTo(0, 0);
+    if (typeof updateNavButtons === "function") updateNavButtons();
   }
 
   /* ============ 导航历史（后退/前进 + 弹窗历史 + 滑动切页） ============ */
@@ -562,18 +581,21 @@
     if (st.modal && !MODALS[st.modal]) return false;
     return true;
   }
+  function chapterPos(){ return ORDER.indexOf(state.current); }
+  function canPrevChapter(){ return currentScreen !== "title" && chapterPos() > 0; }
+  function canNextChapter(){ const i = chapterPos(); return currentScreen !== "title" && i >= 0 && i < ORDER.length - 1; }
+  function goPrevChapter(){ if (canPrevChapter()) startChapter(ORDER[chapterPos() - 1], false); }
+  function goNextChapter(){ if (canNextChapter()) startChapter(ORDER[chapterPos() + 1], false); }
   function updateNavButtons(){
     const b = $("btnBack"), f = $("btnFwd");
     if (!b || !f) return;
-    const cb = nav.index > 0, cf = nav.index < nav.max;
+    const cb = canPrevChapter(), cf = canNextChapter();
     b.disabled = !cb; f.disabled = !cf;
     b.setAttribute("aria-disabled", String(!cb));
     f.setAttribute("aria-disabled", String(!cf));
+    b.title = cb ? ("上一章：" + CHAPTERS[ORDER[chapterPos() - 1]].title) : "已经是第一章";
+    f.title = cf ? ("下一章：" + CHAPTERS[ORDER[chapterPos() + 1]].title) : "已经是最后一章";
   }
-  function canBack(){ return nav.index > 0; }
-  function canForward(){ return nav.index < nav.max; }
-  function goBack(){ if (canBack()) history.back(); }
-  function goForward(){ if (canForward()) history.forward(); }
 
   function setRoute(screen, chapterId, modal, mode){
     const key = routeKey(screen, chapterId, modal);
@@ -814,22 +836,16 @@
     state.positions[state.current] = { node: id, idx: idx, afterReply: ui.afterReply };
     updateReadBar();
     if (ui.idx < ui.allLines.length) {
-      renderContinueButton("继续");
+      showTapHint();
     } else {
       finishLines();
     }
     save();
   }
 
-  function renderContinueButton(label){
+  function showTapHint(){
     actionsEl.innerHTML = "";
-    const row = el("div", "continue-row");
-    const btn = el("button", "btn", label || "继续");
-    btn.type = "button";
-    btn.onclick = () => revealNext();
-    row.appendChild(btn);
-    row.appendChild(el("span", "continue-hint", "空格 / 回车"));
-    actionsEl.appendChild(row);
+    actionsEl.appendChild(el("div", "tap-hint", "轻点正文继续 ›"));
   }
 
   function revealNext(){
@@ -852,7 +868,7 @@
       updateReadBar();
       save();
       if (ui.idx < ui.allLines.length) {
-        renderContinueButton("继续");
+        showTapHint();
       } else {
         finishLines();
       }
@@ -865,28 +881,30 @@
     const ch = currentChapter();
     const node = ch.nodes[state.node];
     actionsEl.innerHTML = "";
-    if (ui.afterReply) {
-      const next = ui.afterReply;
-      const row = el("div", "continue-row");
-      const btn = el("button", "btn primary", "继续");
-      btn.type = "button";
-      btn.onclick = () => {
-        ui.afterReply = null; state.afterReply = null;
-        enterNode(next, 0, null);
-      };
-      row.appendChild(btn);
-      actionsEl.appendChild(row);
-      return;
-    }
+    if (ui.afterReply) { showTapHint(); return; }
     const key = nodeKey(state.node);
     if (node.choice && state.chosen[key] == null) { renderChoice(node); return; }
     if (node.reflect) { renderReflect(node); return; }
-    const row = el("div", "continue-row");
-    const btn = el("button", "btn primary", "继续");
-    btn.type = "button";
-    btn.onclick = () => { enterNode(node.go, 0, null); };
-    row.appendChild(btn);
-    actionsEl.appendChild(row);
+    if (node.go) { showTapHint(); return; }
+  }
+
+  function advanceReading(){
+    if (currentScreen !== "play") return;
+    const ch = currentChapter();
+    if (!ch) return;
+    const node = ch.nodes[state.node];
+    if (!node) return;
+    if (ui.idx < ui.allLines.length) { revealNext(); return; }
+    if (ui.afterReply) {
+      const next = ui.afterReply;
+      ui.afterReply = null; state.afterReply = null;
+      enterNode(next, 0, null);
+      return;
+    }
+    const key = nodeKey(state.node);
+    if (node.choice && state.chosen[key] == null) return;
+    if (node.reflect) return;
+    if (node.go) enterNode(node.go, 0, null);
   }
 
   function renderChoice(node){
@@ -1533,15 +1551,14 @@
   $("linkAbout").onclick = (e) => { e.preventDefault(); openModal("about"); };
   $("linkPrivacy").onclick = (e) => { e.preventDefault(); openModal("privacy"); };
   $("linkDisclaimer").onclick = (e) => { e.preventDefault(); openModal("disclaimer"); };
-  $("btnBack").onclick = () => goBack();
-  $("btnFwd").onclick = () => goForward();
+  $("btnBack").onclick = () => goPrevChapter();
+  $("btnFwd").onclick = () => goNextChapter();
 
   // 点正文推进（滑动后吞掉那一次 click）
   stageCard.addEventListener("click", (e) => {
     if (Date.now() < suppressClickUntil) return;
-    if (e.target.closest("button,textarea,select,input,a")) return;
-    const btns = actionsEl.querySelectorAll("button.btn");
-    if (btns.length === 1) btns[0].click();
+    if (e.target.closest("button,textarea,select,input,a,label")) return;
+    advanceReading();
   });
 
   // 滑动手势后吞掉紧随的 click
@@ -1589,7 +1606,7 @@
       const horizontal = absDx >= 1.5 * absDy;
       if (enough && horizontal) {
         suppressClickUntil = Date.now() + 600;
-        if (dx > 0) goBack(); else goForward();
+        if (dx > 0) goPrevChapter(); else goNextChapter();
       }
     }
     document.addEventListener("pointerdown", onDown, { passive: true });
@@ -1599,8 +1616,8 @@
   })();
 
   document.addEventListener("keydown", (e) => {
-    if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); goBack(); return; }
-    if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); goForward(); return; }
+    if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); goPrevChapter(); return; }
+    if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); goNextChapter(); return; }
     if (modal.hidden === false) {
       if (e.key === "Escape") closeModal();
       return;
@@ -1610,8 +1627,8 @@
       const ae = document.activeElement;
       const tag = ae && ae.tagName;
       if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || tag === "BUTTON" || tag === "A" || (ae && ae.isContentEditable)) return;
-      const btn = actionsEl.querySelector("button.btn");
-      if (btn) { e.preventDefault(); btn.click(); }
+      e.preventDefault();
+      advanceReading();
     }
   });
 
